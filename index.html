@@ -30,8 +30,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .zoom .btn{min-height:40px;min-width:40px;padding:0 8px;border:0}
 .side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
-.tabs button{flex:1 0 auto;min-height:48px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 15px Barlow,sans-serif;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{flex:1 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 15px Barlow,sans-serif;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .pane{overflow:auto;padding:14px 16px 28px;flex:1}
 h3{font:700 18px/1.2 'Barlow Condensed',sans-serif;margin:18px 0 8px}h3:first-child{margin-top:4px}
