@@ -498,7 +498,7 @@ pane.addEventListener('focusin',e=>{if(e.target.matches('input[data-f],input[dat
 pane.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f){const it=byId(sel);if(it){it[t.dataset.f]=t.value;save();renderCab()}}
  else if(t.dataset.p){st[t.dataset.p]=t.value;save();renderHint()}
- else if(t.dataset.z){st.kz=kzD();st.kz[t.dataset.z]=t.value;save()}
+ else if(t.dataset.z){st.kz=kzD();st.kz[t.dataset.z]=t.value;save();if(['prist','vcp','kal'].includes(t.dataset.z)){try{const m=meterDef();m[t.dataset.z]=t.value;localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}}}
  else if(t.dataset.zr){const [id,f]=t.dataset.zr.split('|');st.kz=kzD();st.kz.rcd=Object.assign({},st.kz.rcd);st.kz.rcd[id]=Object.assign({},st.kz.rcd[id],{[f]:t.value});save()}
  else if(t.dataset.zv!==undefined){st.kz=kzD();st.kz.res=Object.assign({},st.kz.res,{[t.dataset.zv]:t.value});save()}
  else if(t.dataset.d){st.doc=Object.assign(docDef(),st.doc||{});st.doc[t.dataset.d]=t.value;save()}});
@@ -689,7 +689,8 @@ const KZI=[['Ověření návrhu','Prohlídkou – rozvaděč je sestaven z ově�
 ['Mechanická funkce','Zkouškou – ovládací prvky, západky a dvířka fungují.','11.8'],
 ['Dielektrické vlastnosti','Měřením izolačního odporu mezi obvody navzájem a proti kostře; požadavek min. 1000 Ω/V, tj. 0,23 MΩ pro 230 V.','11.9'],
 ['Zapojení, provozní vlastnosti a funkce','Prohlídkou a zkouškou – zapojení podle schématu, funkce proudových chráničů, úplnost označení a dokumentace.','11.10']];
-const kzD=()=>Object.assign({dat:'',prist:'',vcp:'',kal:'',uiso:'500',riso:'',rpe:'',res:{},rcd:{}},st.kz||{});
+const MKEY='rozvadec-meric-v1',meterDef=()=>{try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return{}}};
+const kzD=()=>Object.assign({dat:'',prist:'Metrel Eurotest XD MI 3155',vcp:'',kal:'',uiso:'500',riso:'',rpe:'',res:{},rcd:{}},meterDef(),st.kz||{});
 const kzRcds=()=>sorted().filter(i=>['rcd','rcbo'].includes(TYPES[i.k].d));
 const idn=it=>{const m=String(it.par).match(/(\d+)\s*mA/i);return m?+m[1]:30};
 const numv=v=>parseFloat(String(v??'').replace(',','.'));
