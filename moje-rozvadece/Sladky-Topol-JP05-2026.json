@@ -1,0 +1,62 @@
+{
+ "v": 1,
+ "name": "RP1 – Sladký",
+ "job": "Sladký – Topol",
+ "place": "Topol",
+ "feed": "Přívod 3F 230/400 V AC, 50 Hz, TN-S (In 20 A)",
+ "firm": "Dámelektriku s.r.o.",
+ "author": "Michal Sabol",
+ "date": "5. 5. 2026",
+ "dwg": "E-01",
+ "rows": 2,
+ "cols": 12,
+ "brand": "eaton",
+ "items": [
+  { "id": "i1", "k": "rcd4", "r": 0, "c": 0, "label": "FI1", "par": "25A/30mA", "circ": "Proudový chránič", "cab": "", "pv": "3.1" },
+  { "id": "i2", "k": "mcb3", "r": 0, "c": 4, "label": "FA1", "par": "B16", "circ": "Slepice", "cab": "CYKY-J 5×2,5", "pv": "6.8" },
+  { "id": "i3", "k": "mcb3", "r": 0, "c": 7, "label": "FA2", "par": "B16", "circ": "Sauna", "cab": "CYKY-J 5×2,5", "pv": "6.8" },
+  { "id": "i4", "k": "mcb1", "r": 1, "c": 0, "label": "FA3", "par": "B16", "circ": "Zásuvky rozvaděč", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i5", "k": "mcb1", "r": 1, "c": 1, "label": "FA4", "par": "B16", "circ": "Slepice", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i6", "k": "mcb1", "r": 1, "c": 2, "label": "FA5", "par": "B16", "circ": "Šopa", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i7", "k": "mcb1", "r": 1, "c": 3, "label": "FA6", "par": "B16", "circ": "Studna", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i8", "k": "mcb1", "r": 1, "c": 4, "label": "FA7", "par": "B16", "circ": "Skleník", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i9", "k": "mcb1", "r": 1, "c": 5, "label": "FA8", "par": "B16", "circ": "Pergola", "cab": "CYKY-J 3×2,5", "pv": "2.2" },
+  { "id": "i10", "k": "nfi", "r": 1, "c": 9, "label": "XN-FI1", "par": "8× N", "circ": "N za FI1", "cab": "" }
+ ],
+ "wires": [
+  { "id": "w13", "a": { "id": "i1", "t": "b0" }, "b": { "id": "i4", "t": "t0" }, "col": "L1", "cs": "6" },
+  { "id": "w14", "a": { "id": "i1", "t": "b1" }, "b": { "id": "i5", "t": "t0" }, "col": "L2", "cs": "6" },
+  { "id": "w15", "a": { "id": "i1", "t": "b2" }, "b": { "id": "i6", "t": "t0" }, "col": "L3", "cs": "6" },
+  { "id": "w16", "a": { "id": "i1", "t": "b0" }, "b": { "id": "i7", "t": "t0" }, "col": "L1", "cs": "6" },
+  { "id": "w17", "a": { "id": "i1", "t": "b1" }, "b": { "id": "i8", "t": "t0" }, "col": "L2", "cs": "6" },
+  { "id": "w18", "a": { "id": "i1", "t": "b2" }, "b": { "id": "i9", "t": "t0" }, "col": "L3", "cs": "6" },
+  { "id": "w19", "a": { "id": "i1", "t": "b3" }, "b": { "id": "i10", "t": "t0" }, "col": "N", "cs": "6" }
+ ],
+ "combs": [
+  { "id": "cb11", "r": 0, "c": 0, "w": 10 },
+  { "id": "cb12", "r": 1, "c": 0, "w": 6 }
+ ],
+ "doc": {
+  "cis": "",
+  "vc": "JP05/2026",
+  "rok": "2026",
+  "typ": "DBO – rozvaděč pro obsluhu laiky",
+  "skrin": "Famatel ACQUA 3926-T (kód 39261), IP65, kouřové dveře, nástěnná",
+  "In": "20 A",
+  "Icc": "6 kA",
+  "ip": "IP65",
+  "tr": "II",
+  "sit": "TN-S",
+  "inst": "venkovní, nástěnný",
+  "adr": "Černá u Bohdanče 186, 533 41 Černá u Bohdanče",
+  "ico": "17433061",
+  "misto": "Černá u Bohdanče",
+  "fce": "jednatel",
+  "ku": "",
+  "dat": "5. 5. 2026",
+  "pe": "52",
+  "pcond": "20",
+  "mod": "17.5"
+ },
+ "seq": 20
+}
