@@ -101,7 +101,8 @@ const TYPES={
  mcb1:{n:'Jistič 1P',w:1,t:1,b:1,pre:'FA',par:'B16',d:'mcb'},
  mcb2:{n:'Jistič 1+N / 2P',w:2,t:2,b:2,pre:'FA',par:'B16',d:'mcb'},
  mcb3:{n:'Jistič 3P',w:3,t:3,b:3,pre:'FA',par:'B16',d:'mcb'},
- rcbo:{n:'Chránič s jističem',w:1,t:2,b:2,pre:'FI',par:'B16/30mA',d:'rcbo'},
+ rcbo:{n:'Chránič s jističem 1M',w:1,t:2,b:2,pre:'FI',par:'B16/30mA',d:'rcbo'},
+ rcbo2:{n:'Chránič s jističem 2M',w:2,t:2,b:2,pre:'FI',par:'B16/30mA',d:'rcbo'},
  rcd2:{n:'Proudový chránič 2P',w:2,t:2,b:2,pre:'FI',par:'25A/30mA',d:'rcd'},
  rcd4:{n:'Proudový chránič 4P',w:4,t:4,b:4,pre:'FI',par:'40A/30mA',d:'rcd'},
  main3:{n:'Hlavní vypínač 3P',w:3,t:3,b:3,pre:'QA',par:'40 A',d:'main'},
@@ -128,8 +129,8 @@ const TYPES={
  bell:{n:'Zvonkový transformátor',w:2,t:2,b:3,pre:'T',par:'8/12/24 V',d:'bell'},
  blank:{n:'Záslepka',w:1,t:0,b:0,pre:'',par:'',d:'blank'}
 };
-const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcd2','rcd4','main3','fuse3','spd4']],['Spínání',['km2','km4','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorky a ostatní',['comb','nfi','nbar','pebar','bell','blank']]];
-const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,km2:2,km4:3,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,bell:2,comb:0,blank:0};
+const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcbo2','rcd2','rcd4','main3','fuse3','spd4']],['Spínání',['km2','km4','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorky a ostatní',['comb','nfi','nbar','pebar','bell','blank']]];
+const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcbo2:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,km2:2,km4:3,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,bell:2,comb:0,blank:0};
 const rdfOf=n=>n>=10?.5:n>=6?.6:n>=4?.7:n>=2?.8:1;
 const COLORS={L1:{n:'L1 hnědá',c:'#7b4a26'},L2:{n:'L2 černá',c:'#222'},L3:{n:'L3 šedá',c:'#8b9096'},N:{n:'N modrá',c:'#2a6bd6'},PE:{n:'PE zž',c:'#2f9a40'},DCP:{n:'DC+ červená',c:'#d32f2f'},DCM:{n:'DC− černá',c:'#222'},CTL:{n:'Ovládání',c:'#e07a12'}};
 const CS=['1','1.5','2.5','4','6','10','16','25'];
