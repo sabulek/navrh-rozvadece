@@ -1,0 +1,461 @@
+{
+ "v": 1,
+ "name": "RB1",
+ "job": "Zakázka Váňa – Pardubice",
+ "place": "Pardubice",
+ "feed": "Jednofázový přívod 1F 230 V AC, 50 Hz",
+ "firm": "Dámelektriku s.r.o.",
+ "author": "Michal Sabol",
+ "date": "1. 12. 2026",
+ "dwg": "E-01",
+ "rows": 2,
+ "cols": 12,
+ "items": [
+  {
+   "id": "i1",
+   "k": "rcd2",
+   "r": 0,
+   "c": 0,
+   "label": "FI1",
+   "par": "25A/30mA",
+   "circ": "Proudový chránič – zásuvky",
+   "cab": "",
+   "pv": "2"
+  },
+  {
+   "id": "i2",
+   "k": "rcbo",
+   "r": 0,
+   "c": 2,
+   "label": "FI2",
+   "par": "B10/30mA",
+   "circ": "Světla 1",
+   "cab": "CYKY-J 3×1,5",
+   "pv": "2.5"
+  },
+  {
+   "id": "i3",
+   "k": "rcbo",
+   "r": 0,
+   "c": 3,
+   "label": "FI3",
+   "par": "B10/30mA",
+   "circ": "Světla 2",
+   "cab": "CYKY-J 3×1,5",
+   "pv": "2.5"
+  },
+  {
+   "id": "i4",
+   "k": "mcb1",
+   "r": 0,
+   "c": 4,
+   "label": "FA1",
+   "par": "B16",
+   "circ": "Zásuvky Ložnice 1",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i5",
+   "k": "mcb1",
+   "r": 0,
+   "c": 5,
+   "label": "FA2",
+   "par": "B16",
+   "circ": "Zásuvky Ložnice 2",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i6",
+   "k": "mcb1",
+   "r": 0,
+   "c": 6,
+   "label": "FA3",
+   "par": "B16",
+   "circ": "Zásuvky Televize",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i7",
+   "k": "mcb1",
+   "r": 0,
+   "c": 7,
+   "label": "FA4",
+   "par": "B16",
+   "circ": "Sušička",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i8",
+   "k": "mcb1",
+   "r": 0,
+   "c": 8,
+   "label": "FA5",
+   "par": "B16",
+   "circ": "Zásuvky Chodba",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i9",
+   "k": "mcb1",
+   "r": 1,
+   "c": 0,
+   "label": "FA6",
+   "par": "B16",
+   "circ": "Zásuvky Koupelna",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i10",
+   "k": "mcb1",
+   "r": 1,
+   "c": 1,
+   "label": "FA7",
+   "par": "B16",
+   "circ": "Pračka",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i11",
+   "k": "mcb1",
+   "r": 1,
+   "c": 2,
+   "label": "FA8",
+   "par": "B16",
+   "circ": "Topení Koupelna",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i12",
+   "k": "mcb1",
+   "r": 1,
+   "c": 3,
+   "label": "FA9",
+   "par": "B16",
+   "circ": "Mikro. Trouba",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i13",
+   "k": "mcb1",
+   "r": 1,
+   "c": 4,
+   "label": "FA10",
+   "par": "B16",
+   "circ": "Sklo. ker. Deska",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i14",
+   "k": "mcb1",
+   "r": 1,
+   "c": 5,
+   "label": "FA11",
+   "par": "B16",
+   "circ": "Kuch. Linka",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i15",
+   "k": "mcb1",
+   "r": 1,
+   "c": 6,
+   "label": "FA12",
+   "par": "B16",
+   "circ": "Trouba",
+   "cab": "CYKY-J 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i16",
+   "k": "nfi",
+   "r": 0,
+   "c": 9,
+   "label": "XN-FI1",
+   "par": "8× N",
+   "circ": "N za FI1",
+   "cab": ""
+  },
+  {
+   "id": "i17",
+   "k": "nbar",
+   "r": 1,
+   "c": 7,
+   "label": "XN",
+   "par": "7× 16 mm²",
+   "circ": "Nulová svorkovnice",
+   "cab": ""
+  }
+ ],
+ "wires": [
+  {
+   "id": "w18",
+   "a": {
+    "id": "i1",
+    "t": "t0"
+   },
+   "b": {
+    "id": "i2",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "4"
+  },
+  {
+   "id": "w19",
+   "a": {
+    "id": "i1",
+    "t": "t0"
+   },
+   "b": {
+    "id": "i3",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "4"
+  },
+  {
+   "id": "w20",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i4",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w21",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i5",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w22",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i6",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w23",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i7",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w24",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i8",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w25",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i9",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w26",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i10",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w27",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i11",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w28",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i12",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w29",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i13",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w30",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i14",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w31",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i15",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w32",
+   "a": {
+    "id": "i17",
+    "t": "t0"
+   },
+   "b": {
+    "id": "i1",
+    "t": "t1"
+   },
+   "col": "N",
+   "cs": "6"
+  },
+  {
+   "id": "w33",
+   "a": {
+    "id": "i17",
+    "t": "t1"
+   },
+   "b": {
+    "id": "i2",
+    "t": "t1"
+   },
+   "col": "N",
+   "cs": "2.5"
+  },
+  {
+   "id": "w34",
+   "a": {
+    "id": "i17",
+    "t": "t2"
+   },
+   "b": {
+    "id": "i3",
+    "t": "t1"
+   },
+   "col": "N",
+   "cs": "2.5"
+  },
+  {
+   "id": "w35",
+   "a": {
+    "id": "i1",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i16",
+    "t": "t0"
+   },
+   "col": "N",
+   "cs": "6"
+  }
+ ],
+ "combs": [],
+ "doc": {
+  "cis": "",
+  "vc": "RB1-2026-001",
+  "rok": "2026",
+  "typ": "DBO – rozvaděč pro obsluhu laiky",
+  "skrin": "ETI ECT24PO (kód 001101008), 2×12 modulů, povrchová, bílé dveře",
+  "In": "25 A",
+  "Icc": "6 kA",
+  "ip": "IP40",
+  "tr": "II",
+  "sit": "TN-C-S",
+  "inst": "vnitřní, nástěnný",
+  "adr": "Černá u Bohdanče 186, 533 41 Černá u Bohdanče",
+  "ico": "17433061",
+  "misto": "Černá u Bohdanče",
+  "fce": "jednatel",
+  "ku": "",
+  "dat": "1. 12. 2026",
+  "pe": "30",
+  "pcond": "20",
+  "mod": "17.5"
+ },
+ "seq": 36,
+ "brand": "eaton"
+}
