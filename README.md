@@ -14,6 +14,10 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
   - přetížení chrániče,
   - chybějící hlavní vypínač nebo přepěťová ochrana.
 - **Oteplení:** výpočet podle ČSN EN 61439-1 čl. 10.10.4.2. Ztráty přístrojů se počítají z RDF podle ČSN EN 61439-3 a výsledek Ptot se porovnává s Pe skříně.
+- **Databáze skříní:** v Projektu jde vybrat skříň s katalogovým Pe (ABB UK636, Famatel ACQUA 3926-T, ETI ECT24PO). Výběr vyplní typ skříně, krytí a Pe.
+- **Kusové ověření:** hodnoty z měřicího přístroje lze zadat i se znaménkem (`>999`, `< 0,1`, `≥20`). Pro vyhodnocení se použije číslo, do protokolu se vytiskne zadaný text. Měřicí přístroj se pamatuje jako výchozí pro nové zakázky, údaj o kalibraci je buď *datum kalibrace + č. KL*, nebo *platná do*.
+- **Kompletní PDF:** v Projektu u tlačítka exportu je vidět, které listy se vynechají a proč (chybí Pe, chybí údaje kusové zkoušky).
+- **Schéma bez hlavního vypínače:** když z přívodu jde víc chráničů paralelně (vstupy propojené mezi sebou), kreslí se jako odbočky z jedné přípojnice.
 - **EU prohlášení o shodě:** podle NV 118/2016 Sb., NV 117/2016 Sb. a NV 481/2012 Sb. a norem ČSN EN IEC 61439-1 ed. 3 a ČSN EN 61439-3 ed. 2.
 - **Výrobní štítek:** rozměr 100 × 62 mm, se značkou CE.
 - **Popisky přístrojů:** ve skutečné šířce modulu, s fází barevně odlišenou.
@@ -26,6 +30,13 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
 - **GitHub Pages:** v repozitáři otevři Settings → Pages, jako zdroj zvol větev `main` a složku `/` (root).
 - **Aplikace na iPhonu / iPadu:** po zapnutí GitHub Pages otevři `https://sabulek.github.io/navrh-rozvadece/` v Safari a dej **Sdílet → Přidat na plochu**. Program pak běží přes celou obrazovku s vlastní ikonou, funguje i bez signálu (`sw.js`) a PDF či JSON se ukládají přes systémové sdílení (Soubory, WhatsApp, e-mail). Knihovna rozvaděčů je v tomto režimu uložená v zařízení, přenáší se přes Uložit/Otevřít .json.
 - **claude.ai:** program běží i jako artefakt, kde má knihovnu v cloudu a ukládání souborů přes claude.ai.
+
+## Uložené rozvaděče (`rozvadece/`)
+
+- Všechny rozvaděče se ukládají jako `.json` do složky `rozvadece/`, žádná jiná složka se nepoužívá.
+- Název souboru: `<označení>-<objekt nebo zákazník>.json` bez diakritiky a mezer, např. `RB1-Novak-Pardubice.json`.
+- Jeden rozvaděč = jeden soubor. Při úpravě přepiš existující soubor, nevytvářej kopii ani nový PR pro stejný rozvaděč.
+- Soubor musí jít otevřít tlačítkem **Otevřít .json** (formát níže).
 
 ## Formát projektu (JSON)
 
