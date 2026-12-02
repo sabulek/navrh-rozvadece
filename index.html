@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
-.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+.app{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100dvh}
 .top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 21px/1 'Barlow Condensed',sans-serif}
 .brand small{display:block;font:500 14px/1.2 Barlow;color:var(--mut);max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .zoom .btn{min-height:40px;min-width:40px;padding:0 8px;border:0}
 .side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--panel);border-bottom:1px solid var(--line)}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 15px Barlow,sans-serif;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .pane{overflow:auto;padding:14px 16px 28px;flex:1}
@@ -62,9 +62,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 .toast.show{opacity:1}
 .ic{width:28px;height:28px}
 @media(max-width:860px){
- .app{height:auto;min-height:100dvh;grid-template-rows:auto auto}
+ .app{height:auto;min-height:100dvh;grid-template-rows:auto auto auto}
+ .tabs{position:sticky;top:0;z-index:5}
  .main{grid-template-columns:1fr}
- .sw{height:54vh;min-height:300px;position:sticky;top:0;z-index:3}
+ .sw{height:54vh;min-height:300px;position:sticky;top:44px;z-index:3}
+ .tabs button{padding:0 9px;font-size:14px}
  .app.ud .sw{display:none}
  .side{border-left:0;border-top:1px solid var(--line)}
  .pane{overflow:visible}
@@ -86,6 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
   <button class="btn" id="bWire">Vodiče</button>
   <button class="btn pri" id="bPdf" title="Kompletní dokumentace v jednom PDF"><span class="hide-s">Dokumentace </span>PDF</button>
  </header>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
  <div class="main">
   <section class="sw">
    <div class="stage" id="stage"><svg id="cab" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -93,7 +96,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
    <div class="zoom"><button class="btn" id="zOut" aria-label="Oddálit">−</button><button class="btn" id="zFit">Celý</button><button class="btn" id="zIn" aria-label="Přiblížit">+</button></div>
   </section>
   <aside class="side">
-   <nav class="tabs" role="tablist" id="tabs"></nav>
    <div class="pane" id="pane"></div>
   </aside>
  </div>
@@ -409,7 +411,7 @@ function renderHint(){const h=$('hint');let s='';
  else if(selW)s=`<span>Kolečko na konci vodiče přetáhni na jinou svorku, prostředním úchytem posuneš vodič v liště.</span><button class="btn" data-a="wlaneReset">Výchozí vedení</button><button class="btn del" data-a="delsel">Smazat</button>`;
  h.innerHTML=s;$('bWire').classList.toggle('on',wireMode);$('bUndo').disabled=!hist.length;$('pname').textContent=st.name}
 const TABS=[['proj','1 Údaje'],['lib','2 Přístroje'],['props','Vlastnosti'],['wires','3 Vodiče'],['bom','4 Rozpiska'],['kz','5 Kusovka'],['lib2','Knihovna']];
-function renderTabs(){document.querySelector('.app').classList.toggle('ud',tab==='proj');$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('')}
+function renderTabs(){document.querySelector('.app').classList.toggle('ud',tab==='proj');$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('');const b=$('tabs').querySelector('[aria-selected=true]');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'})}
 const mini=k=>{const wp=TYPES[k].w*M;return `<svg viewBox="-2 -2 ${wp+4} ${DH+4}" aria-hidden="true">${drawType(k,TYPES[k].par,st.brand)}</svg>`};
 const colorChips=(cur,attr)=>`<div class="cols">${Object.entries(COLORS).map(([k,c])=>`<button class="cc${cur===k?' on':''}" ${attr}="${k}"><i style="background:${k==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 6px,#f1cf1f 6px 12px)':c.c}"></i>${esc(c.n)}</button>`).join('')}</div>`;
 const sw=c=>c==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 5px,#f1cf1f 5px 10px)':COLORS[c].c;
