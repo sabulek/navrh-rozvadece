@@ -52,7 +52,7 @@ input,select{width:100%;min-height:44px;font:16px Barlow,sans-serif;padding:0 10
 .muted{color:var(--mut);font-size:15px}
 .empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font:600 14px Barlow;color:var(--mut);border-bottom:1px solid var(--line);padding:6px 4px}td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
-.wl{list-style:none;padding:0;margin:0}.wl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.wl li span{flex:1}.wl li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.wl{list-style:none;padding:0;margin:0}.wl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.wl li{flex-wrap:wrap}.wl li span{flex:1 1 140px}.wl li.ed span{flex:1 1 calc(100% - 40px)}.wl li.ed select:first-of-type{margin-left:30px;flex:1 1 auto}.wl li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .wl i{width:22px;height:6px;border-radius:3px;flex:none}
 .wl .btn{min-height:36px;padding:0 10px}
 .chk li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.chk .w1{color:var(--warn)}
@@ -221,8 +221,10 @@ function preset(kind){
  s.seq=n;return s;
 }
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
+const PKEY='rozvadec-vodice-v1',savePref=()=>{try{localStorage.setItem(PKEY,JSON.stringify({curCol,curCs,autoW}))}catch(e){}};
 if(!st||!Array.isArray(st.items))st=preset('byt');
-let view='cab',hist=[],sel=null,selW=null,placeK=null,wireMode=false,pend=null,tab='lib',curCol='L1',curCs='2.5',zoom=0,drag=null,justDragged=false;
+let view='cab',hist=[],sel=null,selW=null,placeK=null,wireMode=false,pend=null,tab='lib',curCol='L1',curCs='2.5',autoW=true,zoom=0,drag=null,justDragged=false;
+try{const q=JSON.parse(localStorage.getItem('rozvadec-vodice-v1'))||{};if(COLORS[q.curCol])curCol=q.curCol;if(CS.includes(String(q.curCs)))curCs=String(q.curCs);if(typeof q.autoW==='boolean')autoW=q.autoW}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const pushH=()=>{hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()};
 const mut=fn=>{pushH();fn();save();renderAll()};
@@ -366,6 +368,9 @@ const TABS=[['lib','Přístroje'],['props','Vlastnosti'],['wires','Vodiče'],['b
 function renderTabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('')}
 const mini=k=>{const wp=TYPES[k].w*M;return `<svg viewBox="-2 -2 ${wp+4} ${DH+4}" aria-hidden="true">${drawType(k,TYPES[k].par,st.brand)}</svg>`};
 const colorChips=(cur,attr)=>`<div class="cols">${Object.entries(COLORS).map(([k,c])=>`<button class="cc${cur===k?' on':''}" ${attr}="${k}"><i style="background:${k==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 6px,#f1cf1f 6px 12px)':c.c}"></i>${esc(c.n)}</button>`).join('')}</div>`;
+const sw=c=>c==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 5px,#f1cf1f 5px 10px)':COLORS[c].c;
+const wRow=w=>`<li class="ed${w.id===selW?' on':''}"><i style="background:${sw(w.col)}"></i><span data-pw="${w.id}" style="cursor:pointer">${esc(wdesc(w))}</span><select data-wcol="${w.id}" aria-label="Barva" style="width:auto;min-height:36px;padding:0 4px">${Object.entries(COLORS).map(([k,c])=>`<option value="${k}"${k===w.col?' selected':''}>${esc(c.n)}</option>`).join('')}</select><select data-wcs="${w.id}" aria-label="Průřez" style="width:auto;min-height:36px;padding:0 4px">${CS.map(v=>`<option value="${v}"${v===String(w.cs)?' selected':''}>${csT(v)}</option>`).join('')}</select><button class="btn del" data-dw="${w.id}" aria-label="Smazat">✕</button></li>`;
+const bulkCs=(id,lbl)=>`<div class="row" style="align-items:center"><span class="muted" style="flex:1 1 auto">${lbl}</span><select data-bulk="${id}" style="width:auto;flex:0 0 auto"><option value="">průřez…</option>${CS.map(v=>`<option value="${v}">${csT(v)} mm²</option>`).join('')}</select></div>`;
 const csSel=(cur,id)=>`<select id="${id}">${CS.map(v=>`<option value="${v}"${v===String(cur)?' selected':''}>${csT(v)} mm²</option>`).join('')}</select>`;
 const tname=(it,t)=>{const T=TYPES[it.k],i=+t.slice(1);return T.d==='bar'?String(i+1):t[0]==='t'?String(2*i+1):String(2*i+2)};
 const wdesc=w=>{const a=byId(w.a.id),b=byId(w.b.id);return a&&b?`${lab(a)}:${tname(a,w.a.t)} → ${lab(b)}:${tname(b,w.b.t)}`:'?'};
@@ -379,14 +384,16 @@ function renderPane(){let s='';
    <label for="f-cab">Kabel</label><input id="f-cab" data-f="cab" value="${esc(it.cab)}" placeholder="např. CYKY-J 3×2,5">
    ${BR.noark.s[T.d]?`<label for="f-br">Výrobce</label>${brSel(it.br||'','f-br',true)}`:''}
    <label for="f-pv">Ztrátový výkon při In [W]</label><input id="f-pv" data-f="pv" value="${esc(it.pv??'')}" placeholder="${PV[it.k]??''} W (výchozí)">
-   <div class="row"><button class="btn" data-a="mvL">◀ Posun</button><button class="btn" data-a="mvR">Posun ▶</button><button class="btn" data-a="dup">Duplikovat</button><button class="btn del" data-a="delsel">Smazat</button></div>`}
+   <div class="row"><button class="btn" data-a="mvL">◀ Posun</button><button class="btn" data-a="mvR">Posun ▶</button><button class="btn" data-a="dup">Duplikovat</button><button class="btn del" data-a="delsel">Smazat</button></div>`;
+   const mw=st.wires.filter(x=>x.a.id===it.id||x.b.id===it.id);if(mw.length)s+=`<h3>Vodiče přístroje (${mw.length})</h3>${bulkCs('dev:'+it.id,'Změnit průřez všem')}<ul class="wl">${mw.map(wRow).join('')}</ul>`}
   else if(w){s=`<h3>Vodič</h3><p class="muted">${esc(wdesc(w))}</p><label>Barva</label>${colorChips(w.col,'data-wc')}<label for="wcs">Průřez</label>${csSel(w.cs,'wcs')}<div class="row"><button class="btn del" data-a="delw">Smazat vodič</button></div>`}
   else s=`<div class="empty">Klepni na přístroj nebo vodič v rozvaděči a tady upravíš označení, parametry a okruh.</div>`}
  else if(tab==='wires'){
   s=`<div class="row" style="margin-top:0"><button class="btn${wireMode?' on':''}" data-a="wmode">${wireMode?'Kreslení vodičů zapnuto':'Kreslit vodiče'}</button></div>
   <p class="muted">Zapni kreslení, klepni na svorku a pak na druhou. Vodič se sám vede lištovým kanálem.</p>
+  <label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="autoW" ${autoW?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Barvu a průřez nastavit automaticky<br>(fáze navazuje na připojený vodič, průřez podle jističe)</label>
   <label>Barva nového vodiče</label>${colorChips(curCol,'data-col')}<label for="ncs">Průřez</label>${csSel(curCs,'ncs')}
-  <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?`<ul class="wl">${st.wires.map(w=>`<li class="${w.id===selW?'on':''}"><i style="background:${w.col==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 5px,#f1cf1f 5px 10px)':COLORS[w.col].c}"></i><span>${esc(wdesc(w))} · ${csT(w.cs)} mm²</span><button class="btn del" data-dw="${w.id}" aria-label="Smazat">✕</button></li>`).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
+  <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?bulkCs('all','Změnit průřez všem vodičům')+Object.keys(COLORS).filter(c=>st.wires.some(w=>w.col===c)).map(c=>bulkCs('col:'+c,'Všem vodičům '+COLORS[c].n)).join('')+`<ul class="wl">${st.wires.map(wRow).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
  else if(tab==='bom'){
   const used=st.items.reduce((a,i)=>a+TYPES[i.k].w,0),tot=st.rows*st.cols,ch=check();
   s=`<div class="stat"><div><b>${st.items.filter(i=>TYPES[i.k].d!=='blank').length}</b><br>přístrojů</div><div><b>${used}/${tot}</b><br>modulů obsazeno</div><div><b>${st.wires.length}</b><br>vodičů</div></div>
@@ -418,6 +425,16 @@ function renderPane(){let s='';
 function renderAll(){renderCab();renderHint();renderTabs();renderPane()}
 
 /* ---------- checks ---------- */
+function csFor(In){for(const c of CS)if(MAXA[c]>=In&&+c>=1.5)return c;return CS[CS.length-1]}
+function termRole(id,t){const it=byId(id);if(!it)return null;const T=TYPES[it.k],i=+t.slice(1);
+ if(T.d==='bar')return T.col==='pe'?'PE':'N';if(it.k==='spd4')return t[0]==='b'?'PE':i===3?'N':null;if((it.k==='rcd4'||it.k==='kwh3')&&i===3)return 'N';return null}
+function autoWire(a1,at,b1,bt){let col=curCol,cs=curCs,auto=false;if(!autoW)return{col,cs,auto};
+ const ends=[[a1,at],[b1,bt]],ex=st.wires.find(w=>ends.some(([id,t])=>(w.a.id===id&&w.a.t===t)||(w.b.id===id&&w.b.t===t)));
+ const role=termRole(a1,at)||termRole(b1,bt);
+ if(role){col=role;auto=true}else if(ex&&ex.col!=='PE'&&ex.col!=='N'){col=ex.col;auto=true}
+ let In=0;for(const [id,t] of ends){const it=byId(id);if(it&&t[0]==='b'&&['mcb','main','rcbo','fuse'].includes(TYPES[it.k].d))In=Math.max(In,amps(it.par))}
+ if(In){cs=csFor(In);auto=true}else if(ex){cs=String(ex.cs);auto=true}
+ return{col,cs,auto}}
 function amps(p){p=String(p||'');let m=p.match(/(\d+)\s*A\b/);if(m)return+m[1];m=p.match(/^[BCDKZ]\s*(\d+)/i);return m?+m[1]:0}
 function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.add(m);out.push({w,m})}};
  const conn=new Set();st.wires.forEach(w=>{conn.add(w.a.id+':'+w.a.t);conn.add(w.b.id+':'+w.b.t)});
@@ -461,7 +478,7 @@ cab.addEventListener('click',e=>{if(view==='sch')return;if(justDragged){justDrag
   if(pend===id){pend=null;renderCab();renderHint();return}
   const [a1,at]=pend.split(':'),[b1,bt]=id.split(':');pend=null;
   if(st.wires.some(w=>(w.a.id===a1&&w.a.t===at&&w.b.id===b1&&w.b.t===bt)||(w.a.id===b1&&w.a.t===bt&&w.b.id===a1&&w.b.t===at))){toast('Tento vodič už existuje');renderCab();renderHint();return}
-  mut(()=>st.wires.push({id:nid('w'),a:{id:a1,t:at},b:{id:b1,t:bt},col:curCol,cs:curCs}));return}
+  const aw=autoWire(a1,at,b1,bt);mut(()=>st.wires.push({id:nid('w'),a:{id:a1,t:at},b:{id:b1,t:bt},col:aw.col,cs:aw.cs}));if(aw.auto)toast('Vodič '+COLORS[aw.col].n+' '+csT(aw.cs)+' mm² (automaticky)');return}
  const wEl=e.target.closest('[data-wire]');if(wEl){selW=wEl.dataset.wire;sel=null;tab='props';renderAll();return}
  const cEl=e.target.closest('[data-comb]');if(cEl){sel=cEl.dataset.comb;selW=null;renderAll();return}
  const iEl=e.target.closest('[data-item]');if(iEl){sel=iEl.dataset.item;selW=null;tab='props';renderAll();return}
@@ -492,7 +509,8 @@ $('hint').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderTabs();renderPane()}});
 pane.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-k]')){const k=b.dataset.k;placeK=placeK===k?null:k;wireMode=false;pend=null;sel=null;renderAll();if(placeK&&innerWidth<=860)window.scrollTo({top:0,behavior:'smooth'});return}
- if(b=t.closest('[data-col]')){curCol=b.dataset.col;renderPane();renderHint();return}
+ if(b=t.closest('[data-col]')){curCol=b.dataset.col;savePref();renderPane();renderHint();return}
+ if(b=t.closest('[data-pw]')){selW=b.dataset.pw;sel=null;renderCab();renderPane();return}
  if(b=t.closest('[data-wc]')){const w=st.wires.find(x=>x.id===selW);if(w)mut(()=>w.col=b.dataset.wc);return}
  if(b=t.closest('[data-dw]')){const id=b.dataset.dw;if(selW===id)selW=null;mut(()=>st.wires=st.wires.filter(w=>w.id!==id));return}
  if(b=t.closest('[data-lo]')){libOpen(b.dataset.lo,false);return}
@@ -510,7 +528,11 @@ pane.addEventListener('input',e=>{const t=e.target;
 pane.addEventListener('change',e=>{const t=e.target;
  if(t.id==='p-brand')mut(()=>{st.brand=t.value});
  else if(t.id==='f-br'){const it=byId(sel);if(it)mut(()=>{if(t.value)it.br=t.value;else delete it.br})}
- else if(t.id==='ncs')curCs=t.value,renderHint();
+ else if(t.id==='ncs'){curCs=t.value;savePref();renderHint()}
+ else if(t.id==='autoW'){autoW=t.checked;savePref()}
+ else if(t.dataset.wcs){const w=st.wires.find(x=>x.id===t.dataset.wcs);if(w)mut(()=>w.cs=t.value)}
+ else if(t.dataset.wcol){const w=st.wires.find(x=>x.id===t.dataset.wcol);if(w)mut(()=>w.col=t.value)}
+ else if(t.dataset.bulk&&t.value){const k=t.dataset.bulk,v=t.value,ws=st.wires.filter(w=>k==='all'||(k.startsWith('col:')&&w.col===k.slice(4))||(k.startsWith('dev:')&&(w.a.id===k.slice(4)||w.b.id===k.slice(4))));mut(()=>ws.forEach(w=>w.cs=v));toast('Průřez '+csT(v)+' mm² nastaven u '+ws.length+' vodičů')}
  else if(t.id==='wcs'){const w=st.wires.find(x=>x.id===selW);if(w)mut(()=>w.cs=t.value)}
  else if(t.id==='p-rows'||t.id==='p-cols'){const rows=t.id==='p-rows'?+t.value:st.rows,cols=t.id==='p-cols'?+t.value:st.cols;
   if(st.items.some(i=>i.r>=rows||i.c+TYPES[i.k].w>cols)){toast('Některé přístroje by se nevešly – nejdřív je přesuň');renderPane();return}
