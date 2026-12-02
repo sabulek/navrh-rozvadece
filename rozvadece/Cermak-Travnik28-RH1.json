@@ -175,7 +175,8 @@
    "par": "Z-R230/SS 20 A",
    "circ": "Instalační relé HDO (bez zátěže)",
    "cab": "CYKY 3×1,5",
-   "pv": "0"
+   "pv": "0",
+   "pc": "2.2"
   },
   {
    "id": "i15",
@@ -624,7 +625,7 @@
   "rok": "2026",
   "typ": "DBO – rozvaděč pro obsluhu laiky",
   "skrin": "Eaton xComfort KLV-48UP, IP30, tř. II, zapuštěná",
-  "In": "40 A",
+  "In": "25 A",
   "Icc": "6 kA",
   "ip": "IP30",
   "tr": "II",
@@ -638,6 +639,7 @@
   "dat": "2. 12. 2026",
   "pe": "48",
   "pcond": "20",
+  "dT": "35",
   "mod": "17.5"
  },
  "seq": 327,
