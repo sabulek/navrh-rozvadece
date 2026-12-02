@@ -726,36 +726,38 @@ function sheetSVG(){const w=W(),h=H(),cut=(t,n)=>{t=String(t||'');return t.lengt
  s+=cell(6,190.5,150,13.5,'Místo',st.place)+cell(156,190.5,75,13.5,'Vypracoval',st.author)+cell(231,190.5,60,13.5,'Podpis','');
  return s+'</svg>'}
 function schemaTree(){
+ // Elektrická síť po svorkách: každý přístroj má stranu nahoře (t) a dole (b); vodiče a hřebenové lišty spojují strany do uzlů.
+ // Přístroj je „most“ mezi uzlem své horní a dolní strany. Strom se staví od přívodu přes uzly, takže nezáleží,
+ // jestli je přístroj napájený shora nebo zespodu a jestli propoj vede přes svorku sousedního přístroje.
  const devs=st.items.filter(i=>!['bar','blank','comb'].includes(TYPES[i.k].d));if(!devs.length)return null;
- const adj=new Map(devs.map(i=>[i.id,[]])),ph=new Map(devs.map(i=>[i.id,new Set()])),fedIn=new Set(),outW=new Set(),tt=[],wp=new Set(),combOnly=new Set(),combTop=new Set(),fedBot=new Set();
- const add=(a,b)=>{if(adj.has(a)&&adj.has(b)&&a!==b){adj.get(a).push(b);adj.get(b).push(a)}};
- for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;add(w.a.id,w.b.id);wp.add(w.a.id+'|'+w.b.id);wp.add(w.b.id+'|'+w.a.id);[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(w.col)});
-  // směr: výstupní svorka (b) jednoho přístroje → vstupní svorka (t) druhého
-  for(const [x,y] of [[w.a,w.b],[w.b,w.a]])if(x.id!==y.id&&adj.has(x.id)&&adj.has(y.id)&&x.t[0]==='b'&&y.t[0]==='t'){outW.add(x.id);fedIn.add(y.id)}
-  if(w.a.t[0]==='b'&&w.b.t[0]==='b'){fedBot.add(w.a.id);fedBot.add(w.b.id)}
-  if(w.a.t[0]==='t'&&w.b.t[0]==='t')tt.push([w.a.id,w.b.id])}
- for(const cb of (st.combs||[])){const pins=combPins(cb),ids=[...new Set(pins.map(p=>p.it.id))];pins.forEach((p,k)=>{if(ph.has(p.it.id))ph.get(p.it.id).add(['L1','L2','L3'][k%3])});ids.forEach(a=>ids.forEach(b=>{add(a,b);if(a!==b&&!wp.has(a+'|'+b)){combOnly.add(a+'|'+b);if(!cb.b)combTop.add(a+'|'+b)}}))}
- const pos=id=>{const i=byId(id);return i.r*1000+i.c};
- const main=devs.find(i=>TYPES[i.k].d==='main');
- // bez hlavního vypínače: přístroje napájené přímo z přívodu = nemají nic před sebou a samy dál napájí (např. FI1 + FI2 + FI3 paralelně)
- const fs=new Set(main?[]:devs.filter(i=>adj.get(i.id).length&&!fedIn.has(i.id)&&outW.has(i.id)).map(i=>i.id));
- if(fs.size){let g=true;while(g){g=false;for(const [a,b] of tt)for(const [x,y] of [[a,b],[b,a]])if(fs.has(x)&&!fs.has(y)&&adj.has(y)&&!fedIn.has(y)){fs.add(y);g=true}}}
- const feeds=[...fs].sort((a,b)=>pos(a)-pos(b));
- // hlavní vypínač napájený shora, se kterým sdílí horní hřebenovou lištu další přístroje = ty jsou před ním, souběžně z přívodu
- if(main&&!fedBot.has(main.id)){const pr=devs.filter(i=>combTop.has(main.id+'|'+i.id)).map(i=>i.id);if(pr.length){feeds.length=0;feeds.push(main.id,...pr.sort((a,b)=>pos(a)-pos(b)))}}
- const root=main&&feeds[0]!==main.id?main.id:feeds.length>1?'__feed':(feeds[0]||[...devs].sort((a,b)=>a.r-b.r||a.c-b.c)[0].id);
- const kids=new Map(),seen=new Set([root]),q=[root];
- if(root==='__feed'){kids.set(root,feeds);feeds.forEach(id=>seen.add(id));q.length=0;q.push(...feeds)}
- // jistič na hřebenové liště nenapájí sousední jističe – ty jsou jeho sourozenci (napájí je stejný předřazený přístroj)
- const par=new Map();if(root==='__feed')feeds.forEach(f=>par.set(f,'__feed'));
- while(q.length){const u=q.shift(),iu=byId(u),brk=!!iu&&['mcb','rcbo','fuse'].includes(TYPES[iu.k].d);
-  const ns=[...new Set(adj.get(u))].filter(v=>!seen.has(v)).sort((a,b)=>pos(a)-pos(b)),own=[],sib=[];
-  ns.forEach(v=>(par.has(u)&&combOnly.has(u+'|'+v)&&(brk||(combTop.has(u+'|'+v)&&fedIn.has(u)&&!fedBot.has(u)))?sib:own).push(v));ns.forEach(v=>seen.add(v));
-  kids.set(u,own);own.forEach(v=>par.set(v,u));
-  if(sib.length){const pp=par.get(u);kids.set(pp,[...(kids.get(pp)||[]),...sib].sort((a,b)=>pos(a)-pos(b)));sib.forEach(v=>par.set(v,pp))}
-  q.push(...own,...sib)}
+ const ids=new Set(devs.map(i=>i.id)),ph=new Map(devs.map(i=>[i.id,new Set()])),P=new Map(),cn=new Set();
+ const fnd=x=>{if(!P.has(x))P.set(x,x);while(P.get(x)!==x){P.set(x,P.get(P.get(x)));x=P.get(x)}return x},U=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)P.set(a,b)};
+ devs.forEach(d=>{fnd(d.id+':t');fnd(d.id+':b')});
+ for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(w.col)});
+  if(!ids.has(w.a.id)||!ids.has(w.b.id)||w.a.id===w.b.id)continue;const x=w.a.id+':'+w.a.t[0],y=w.b.id+':'+w.b.t[0];cn.add(x);cn.add(y);U(x,y)}
+ const wph=new Map();for(const w of st.wires)if(['L1','L2','L3'].includes(w.col))[w.a,w.b].forEach(e=>wph.set(e.id+':'+e.t,w.col));
+ for(const cb of (st.combs||[])){const pins=combPins(cb).filter(p=>ids.has(p.it.id));let off=0;const f=pins.findIndex(p=>wph.has(p.it.id+':'+p.key));if(f>=0)off=['L1','L2','L3'].indexOf(wph.get(pins[f].it.id+':'+pins[f].key))-f;
+  pins.forEach((p,k)=>{if(ph.has(p.it.id)&&!wph.has(p.it.id+':'+p.key))ph.get(p.it.id).add(['L1','L2','L3'][(((k+off)%3)+3)%3])});
+  const ks=[...new Set(pins.map(p=>p.it.id+':'+(cb.b?'b':'t')))];if(ks.length>1)ks.forEach(k=>{cn.add(k);U(k,ks[0])})}
+ const net=(id,s)=>fnd(id+':'+s),pos=id=>{const i=byId(id);return i.r*1000+i.c},bypos=(a,b)=>pos(a)-pos(b);
+ const mem=new Map();devs.forEach(d=>['t','b'].forEach(s=>{const n=net(d.id,s);if(!mem.has(n))mem.set(n,[]);mem.get(n).push({id:d.id,s})}));
+ const isC=(id,s)=>cn.has(id+':'+s);
+ // vstup přívodu
+ let entries=[];const main=devs.find(d=>TYPES[d.k].d==='main');
+ if(main)entries=[net(main.id,!isC(main.id,'b')&&isC(main.id,'t')?'b':'t')];
+ else{const dist=devs.filter(d=>['rcd','meter','fuse','dcsw'].includes(TYPES[d.k].d)&&isC(d.id,'t')!==isC(d.id,'b'));
+  entries=[...new Set(dist.map(d=>net(d.id,isC(d.id,'t')?'b':'t')))];
+  if(!entries.length)entries=[...mem.entries()].filter(([n,ms])=>ms.length>1&&ms.every(m=>m.s==='t')).map(([n])=>n);
+  if(!entries.length){const f0=[...devs].sort((a,b)=>a.r-b.r||a.c-b.c)[0];entries=[net(f0.id,'t')]}}
+ const kids=new Map([['__feed',[]]]),seen=new Set(),src=new Map(),q=[];
+ const reach=(n,from)=>{if(src.has(n))return;src.set(n,from);q.push(n)};entries.forEach(n=>reach(n,'__feed'));
+ while(q.length){const n=q.shift(),from=src.get(n);for(const m of (mem.get(n)||[]).slice().sort((a,b)=>bypos(a.id,b.id))){if(seen.has(m.id))continue;seen.add(m.id);
+  kids.get(from).push(m.id);kids.set(m.id,[]);reach(net(m.id,m.s==='t'?'b':'t'),m.id)}}
+ const top=kids.get('__feed');let root=top.length===1?top[0]:'__feed';if(!top.length){root=devs[0].id;seen.add(root);kids.set(root,[])}
+ if(root!=='__feed')kids.delete('__feed');
  const rest=devs.filter(i=>!seen.has(i.id)).sort((a,b)=>a.r-b.r||a.c-b.c).map(i=>i.id);
  kids.set(root,[...(kids.get(root)||[]),...rest]);rest.forEach(id=>kids.set(id,[]));
+ kids.forEach((v,k)=>v.sort(bypos));
  return{root,kids,ph}}
 function schemaSheetSVG(full){
  const T=(x,y,t,fs,o='')=>`<text x="${x}" y="${y}" font-size="${fs}" font-family="Arial,Helvetica,sans-serif" ${o}>${esc(t)}</text>`,cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t},L=(x1,y1,x2,y2,w=.35)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111" stroke-width="${w}" fill="none"/>`;
