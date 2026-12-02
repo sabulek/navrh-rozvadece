@@ -23,6 +23,7 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
 - **Popisky přístrojů:** ve skutečné šířce modulu, s fází barevně odlišenou.
 - **Kompletní dokumentace:** jedno PDF obsahuje titulní list, prohlášení, schéma, pohled s rozpiskou, štítek a popisky.
 - **Knihovna rozvaděčů:** na claude.ai je uložená v cloudu pod účtem uživatele. Jinde se ukládá do `localStorage` prohlížeče.
+- **Synchronizace s GitHubem:** záložka Knihovna sama načítá všechny `.json` ze složky `rozvadece/` (veřejné čtení přes GitHub API, bez tokenu) a ukazuje je vedle lokálních s označením *GitHub* / *Lokální*. Po vložení Fine-grained tokenu (Contents: Read and write jen pro tento repozitář; uložen jen v `localStorage` prohlížeče) zapíše **Uložit do knihovny** soubor i na GitHub (`PUT` s aktuálním `sha`). Když se verze na GitHubu mezitím změnila, nic se nepřepíše – aplikace ukáže, která verze je novější, a nechá vybrat. Volitelně automatické ukládání minutu po poslední změně. Kde `api.github.com` není dostupné (artefakt na claude.ai), zobrazí se jen hláška a funguje lokální knihovna. Každý uložený soubor nese pole `updated` (ISO datum poslední úpravy) a `ghPath`.
 
 ## Spuštění
 
