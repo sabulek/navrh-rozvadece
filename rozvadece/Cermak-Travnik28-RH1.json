@@ -1,0 +1,782 @@
+{
+ "v": 1,
+ "name": "RH1 – Čermák",
+ "job": "Čermák Jan – Trávník 28",
+ "place": "Trávník 28, 503 27 Osice-Lhota pod Libčany",
+ "feed": "Přívod 3F 230/400 V AC, 50 Hz, TN-S (In 40 A), CYKY 4×10 z elektroměrové desky",
+ "firm": "Dámelektriku s.r.o.",
+ "author": "Michal Sabol",
+ "date": "2. 12. 2026",
+ "dwg": "E-01",
+ "rows": 4,
+ "cols": 12,
+ "brand": "eaton",
+ "items": [
+  {
+   "id": "i1",
+   "k": "main3",
+   "r": 0,
+   "c": 0,
+   "label": "QA1",
+   "par": "40 A",
+   "circ": "Hlavní vypínač",
+   "cab": "",
+   "pv": "2.2"
+  },
+  {
+   "id": "i2",
+   "k": "mcb3",
+   "r": 0,
+   "c": 3,
+   "label": "FA1",
+   "par": "B25",
+   "circ": "Podkroví",
+   "cab": "CYKY 4×10",
+   "pv": "9.4"
+  },
+  {
+   "id": "i3",
+   "k": "mcb3",
+   "r": 0,
+   "c": 6,
+   "label": "FA2",
+   "par": "B32",
+   "circ": "Dílna (PL7-B32/3)",
+   "cab": "CYKY 4×10",
+   "pv": "12.1"
+  },
+  {
+   "id": "i4",
+   "k": "spd3",
+   "r": 0,
+   "c": 9,
+   "label": "FV1",
+   "par": "T1+T2 12,5 kA",
+   "circ": "Přepěťová ochrana",
+   "cab": "CY 10",
+   "pv": "0"
+  },
+  {
+   "id": "i5",
+   "k": "mcb1",
+   "r": 1,
+   "c": 0,
+   "label": "FA3",
+   "par": "B10",
+   "circ": "SV ložnice, tech.M, digestoř",
+   "cab": "CYKY 3×1,5",
+   "pv": "1.9"
+  },
+  {
+   "id": "i6",
+   "k": "mcb1",
+   "r": 1,
+   "c": 1,
+   "label": "FA4",
+   "par": "B10",
+   "circ": "SV kuchyň, koupelna",
+   "cab": "CYKY 3×1,5",
+   "pv": "1.9"
+  },
+  {
+   "id": "i7",
+   "k": "mcb1",
+   "r": 1,
+   "c": 2,
+   "label": "FA5",
+   "par": "B10",
+   "circ": "SV obývák, předsíň, kotelna, zahrada",
+   "cab": "CYKY 3×1,5",
+   "pv": "1.9"
+  },
+  {
+   "id": "i8",
+   "k": "mcb1",
+   "r": 1,
+   "c": 3,
+   "label": "FA6",
+   "par": "B16",
+   "circ": "Lednice",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i9",
+   "k": "mcb3",
+   "r": 1,
+   "c": 4,
+   "label": "FA7",
+   "par": "B16",
+   "circ": "Topení",
+   "cab": "CYKY 5×2,5",
+   "pv": "6.8"
+  },
+  {
+   "id": "i10",
+   "k": "mcb1",
+   "r": 1,
+   "c": 7,
+   "label": "FA8",
+   "par": "B6",
+   "circ": "Jištění cívky stykače",
+   "cab": "CYKY 3×1,5",
+   "pv": "1.8"
+  },
+  {
+   "id": "i11",
+   "k": "mcb1",
+   "r": 1,
+   "c": 8,
+   "label": "FA9",
+   "par": "B16",
+   "circ": "Zásuvka čerpadla",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i12",
+   "k": "mcb1",
+   "r": 1,
+   "c": 9,
+   "label": "FA10",
+   "par": "B16",
+   "circ": "Vodárna",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i13",
+   "k": "mcb1",
+   "r": 1,
+   "c": 10,
+   "label": "FA11",
+   "par": "B16",
+   "circ": "Bojler",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i14",
+   "k": "imp",
+   "r": 1,
+   "c": 11,
+   "label": "KA1",
+   "par": "Z-R230/SS 20 A",
+   "circ": "Instalační relé HDO (bez zátěže)",
+   "cab": "CYKY 3×1,5",
+   "pv": "0"
+  },
+  {
+   "id": "i15",
+   "k": "rcd4",
+   "r": 2,
+   "c": 0,
+   "label": "FI1",
+   "par": "40A/30mA",
+   "circ": "Chránič světla PF7 typ AC",
+   "cab": "",
+   "pv": "9.6"
+  },
+  {
+   "id": "i16",
+   "k": "rcd4",
+   "r": 2,
+   "c": 4,
+   "label": "FI2",
+   "par": "40A/30mA",
+   "circ": "Chránič zásuvky PF7 typ AC",
+   "cab": "",
+   "pv": "9.6"
+  },
+  {
+   "id": "i17",
+   "k": "mcb1",
+   "r": 2,
+   "c": 8,
+   "label": "FA12",
+   "par": "B16",
+   "circ": "Zásuvky koupelna",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i18",
+   "k": "mcb3",
+   "r": 2,
+   "c": 9,
+   "label": "FA13",
+   "par": "B16",
+   "circ": "Trouba, sporák",
+   "cab": "2× CYKY 5×2,5",
+   "pv": "6.8"
+  },
+  {
+   "id": "i19",
+   "k": "mcb1",
+   "r": 3,
+   "c": 0,
+   "label": "FA14",
+   "par": "B16",
+   "circ": "Zásuvky kotelna",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i20",
+   "k": "mcb1",
+   "r": 3,
+   "c": 1,
+   "label": "FA15",
+   "par": "B16",
+   "circ": "Zásuvky ponk",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i21",
+   "k": "mcb1",
+   "r": 3,
+   "c": 2,
+   "label": "FA16",
+   "par": "B16",
+   "circ": "Zásuvky obývák, router",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i22",
+   "k": "mcb1",
+   "r": 3,
+   "c": 3,
+   "label": "FA17",
+   "par": "B16",
+   "circ": "Zásuvky předsíň, tech. místnost",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i23",
+   "k": "mcb1",
+   "r": 3,
+   "c": 4,
+   "label": "FA18",
+   "par": "B16",
+   "circ": "Zásuvky ložnice",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i24",
+   "k": "mcb1",
+   "r": 3,
+   "c": 5,
+   "label": "FA19",
+   "par": "B16",
+   "circ": "Zásuvky pračka, sušička",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i25",
+   "k": "mcb1",
+   "r": 3,
+   "c": 6,
+   "label": "FA20",
+   "par": "B16",
+   "circ": "Zásuvky mikrovlnka",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i26",
+   "k": "mcb1",
+   "r": 3,
+   "c": 7,
+   "label": "FA21",
+   "par": "B16",
+   "circ": "Zásuvka myčka",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i27",
+   "k": "mcb1",
+   "r": 3,
+   "c": 8,
+   "label": "FA22",
+   "par": "B16",
+   "circ": "Zásuvky jídelna",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i28",
+   "k": "mcb1",
+   "r": 3,
+   "c": 9,
+   "label": "FA23",
+   "par": "B16",
+   "circ": "Zásuvky linka kout",
+   "cab": "CYKY 3×2,5",
+   "pv": "2.2"
+  },
+  {
+   "id": "i29",
+   "k": "mcb2",
+   "r": 3,
+   "c": 10,
+   "label": "FA24",
+   "par": "B16",
+   "circ": "Zásuvky kuchyňská linka, konvice",
+   "cab": "CYKY 3×2,5",
+   "pv": "5.4"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w101",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i15",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w102",
+   "a": {
+    "id": "i1",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i15",
+    "t": "t1"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w103",
+   "a": {
+    "id": "i1",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i15",
+    "t": "t2"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w104",
+   "a": {
+    "id": "i1",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i16",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w105",
+   "a": {
+    "id": "i1",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i16",
+    "t": "t1"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w106",
+   "a": {
+    "id": "i1",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i16",
+    "t": "t2"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w107",
+   "a": {
+    "id": "i1",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i14",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w108",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i8",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w109",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i9",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w110",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i9",
+    "t": "t1"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w111",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i9",
+    "t": "t2"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w112",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i10",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w113",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i11",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w114",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i12",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w115",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i13",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w116",
+   "a": {
+    "id": "i15",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i5",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w117",
+   "a": {
+    "id": "i15",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i6",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w118",
+   "a": {
+    "id": "i15",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i7",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w119",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i19",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w120",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i20",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w121",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i21",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w122",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i22",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w123",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i23",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w124",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i24",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w125",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i25",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w126",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i26",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w127",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i27",
+    "t": "t0"
+   },
+   "col": "L3",
+   "cs": "6"
+  },
+  {
+   "id": "w128",
+   "a": {
+    "id": "i16",
+    "t": "b0"
+   },
+   "b": {
+    "id": "i28",
+    "t": "t0"
+   },
+   "col": "L1",
+   "cs": "6"
+  },
+  {
+   "id": "w129",
+   "a": {
+    "id": "i16",
+    "t": "b1"
+   },
+   "b": {
+    "id": "i29",
+    "t": "t0"
+   },
+   "col": "L2",
+   "cs": "6"
+  },
+  {
+   "id": "w130",
+   "a": {
+    "id": "i16",
+    "t": "b2"
+   },
+   "b": {
+    "id": "i29",
+    "t": "t1"
+   },
+   "col": "L3",
+   "cs": "6"
+  }
+ ],
+ "combs": [
+  {
+   "id": "cb1",
+   "r": 0,
+   "c": 0,
+   "w": 12
+  },
+  {
+   "id": "cb2",
+   "r": 1,
+   "c": 0,
+   "w": 3
+  },
+  {
+   "id": "cb3",
+   "r": 1,
+   "c": 3,
+   "w": 8
+  },
+  {
+   "id": "cb4",
+   "r": 2,
+   "c": 4,
+   "w": 8
+  },
+  {
+   "id": "cb5",
+   "r": 3,
+   "c": 0,
+   "w": 12
+  }
+ ],
+ "doc": {
+  "cis": "",
+  "vc": "JC01/2026",
+  "rok": "2026",
+  "typ": "DBO – rozvaděč pro obsluhu laiky",
+  "skrin": "Eaton xComfort KLV-48UP, IP30, tř. II, zapuštěná",
+  "In": "40 A",
+  "Icc": "6 kA",
+  "ip": "IP30",
+  "tr": "II",
+  "sit": "TN-S",
+  "inst": "vnitřní, zapuštěný",
+  "adr": "Černá u Bohdanče 186, 533 41 Černá u Bohdanče",
+  "ico": "17433061",
+  "misto": "Černá u Bohdanče",
+  "fce": "jednatel",
+  "ku": "",
+  "dat": "2. 12. 2026",
+  "pe": "48",
+  "pcond": "20",
+  "mod": "17.5"
+ },
+ "seq": 30
+}
