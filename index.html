@@ -453,7 +453,12 @@ function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.a
  for(const w of st.wires)for(const [e] of [[w.a],[w.b]]){const it=byId(e.id);if(!it)continue;const T=TYPES[it.k];
   if(T.d==='bar'&&T.col==='pe'&&w.col!=='PE')add(1,`${lab(it)}: na svorkovnici PE je vodič ${COLORS[w.col].n}`);
   if(T.d==='bar'&&T.col==='n'&&w.col!=='N'&&!(w.col==='PE'&&[w.a,w.b].some(x=>{const o=byId(x.id);return o&&TYPES[o.k].d==='bar'&&TYPES[o.k].col==='pe'})))add(1,`${lab(it)}: na svorkovnici N je vodič ${COLORS[w.col].n}`)}
- for(const it of sorted()){const T=TYPES[it.k];if(['bar','blank','main'].includes(T.d))continue;let m=0;for(let i=0;i<T.t;i++)if(!conn.has(it.id+':t'+i))m++;if(m)add(0,`${lab(it)}: nepřipojený přívod (${m} z ${T.t} svorek)`)}
+ (st.combs||[]).forEach(cb=>combPins(cb).forEach(p=>conn.add(p.it.id+':'+p.key)));
+ // přívod přístroje může být nahoře i dole (napájení zespodu, hřebenová lišta na spodních svorkách); první přístroj bez hlavního vypínače má přívod zvenku
+ const trc=schemaTree(),ext=new Set(trc?(trc.root==='__feed'?trc.kids.get('__feed'):[trc.root]):[]);
+ for(const it of sorted()){const T=TYPES[it.k];if(['bar','blank','main','nfi','comb'].includes(T.d)||ext.has(it.id))continue;const cnt=(p,n)=>{let c=0;for(let i=0;i<n;i++)if(conn.has(it.id+':'+p+i))c++;return c};
+  const ct=cnt('t',T.t),cb=cnt('b',T.b);if(!ct&&!cb){if(T.t)add(0,`${lab(it)}: přístroj není připojený`);continue}
+  const n=ct?T.t:T.b,c=ct||cb;if(c<n&&(['rcd','meter'].includes(T.d)||(T.d==='mcb'&&n>1)))add(0,`${lab(it)}: připojeno jen ${c} z ${n} pólů`)}
  normCheck(add);const hh=heat();if(hh&&hh.ok===false)add(1,`Oteplení: Ptot ${hh.ptot.toFixed(1)} W překračuje Pe skříně ${hh.pe} W (ČSN EN 61439-1 čl. 10.10)`);
  return out.sort((a,b)=>b.w-a.w)}
 
@@ -633,13 +638,13 @@ function sheetSVG(){const w=W(),h=H(),cut=(t,n)=>{t=String(t||'');return t.lengt
  return s+'</svg>'}
 function schemaTree(){
  const devs=st.items.filter(i=>!['bar','blank','comb'].includes(TYPES[i.k].d));if(!devs.length)return null;
- const adj=new Map(devs.map(i=>[i.id,[]])),ph=new Map(devs.map(i=>[i.id,new Set()])),fedIn=new Set(),outW=new Set(),tt=[];
+ const adj=new Map(devs.map(i=>[i.id,[]])),ph=new Map(devs.map(i=>[i.id,new Set()])),fedIn=new Set(),outW=new Set(),tt=[],wp=new Set(),combOnly=new Set();
  const add=(a,b)=>{if(adj.has(a)&&adj.has(b)&&a!==b){adj.get(a).push(b);adj.get(b).push(a)}};
- for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;add(w.a.id,w.b.id);[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(w.col)});
+ for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;add(w.a.id,w.b.id);wp.add(w.a.id+'|'+w.b.id);wp.add(w.b.id+'|'+w.a.id);[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(w.col)});
   // směr: výstupní svorka (b) jednoho přístroje → vstupní svorka (t) druhého
-  for(const [x,y] of [[w.a,w.b],[w.b,w.a]])if(x.id!==y.id&&adj.has(x.id)&&adj.has(y.id)&&x.t[0]==='b'){outW.add(x.id);if(y.t[0]==='t')fedIn.add(y.id)}
+  for(const [x,y] of [[w.a,w.b],[w.b,w.a]])if(x.id!==y.id&&adj.has(x.id)&&adj.has(y.id)&&x.t[0]==='b'&&y.t[0]==='t'){outW.add(x.id);fedIn.add(y.id)}
   if(w.a.t[0]==='t'&&w.b.t[0]==='t')tt.push([w.a.id,w.b.id])}
- for(const cb of (st.combs||[])){const pins=combPins(cb),ids=[...new Set(pins.map(p=>p.it.id))];pins.forEach((p,k)=>{if(ph.has(p.it.id))ph.get(p.it.id).add(['L1','L2','L3'][k%3])});ids.forEach(a=>ids.forEach(b=>add(a,b)))}
+ for(const cb of (st.combs||[])){const pins=combPins(cb),ids=[...new Set(pins.map(p=>p.it.id))];pins.forEach((p,k)=>{if(ph.has(p.it.id))ph.get(p.it.id).add(['L1','L2','L3'][k%3])});ids.forEach(a=>ids.forEach(b=>{add(a,b);if(a!==b&&!wp.has(a+'|'+b))combOnly.add(a+'|'+b)}))}
  const pos=id=>{const i=byId(id);return i.r*1000+i.c};
  const main=devs.find(i=>TYPES[i.k].d==='main');
  // bez hlavního vypínače: přístroje napájené přímo z přívodu = nemají nic před sebou a samy dál napájí (např. FI1 + FI2 + FI3 paralelně)
@@ -649,7 +654,14 @@ function schemaTree(){
  const root=main?main.id:feeds.length>1?'__feed':(feeds[0]||[...devs].sort((a,b)=>a.r-b.r||a.c-b.c)[0].id);
  const kids=new Map(),seen=new Set([root]),q=[root];
  if(root==='__feed'){kids.set(root,feeds);feeds.forEach(id=>seen.add(id));q.length=0;q.push(...feeds)}
- while(q.length){const u=q.shift();const ns=[...new Set(adj.get(u))].filter(v=>!seen.has(v)).sort((a,b)=>pos(a)-pos(b));ns.forEach(v=>seen.add(v));kids.set(u,ns);q.push(...ns)}
+ // jistič na hřebenové liště nenapájí sousední jističe – ty jsou jeho sourozenci (napájí je stejný předřazený přístroj)
+ const par=new Map();if(root==='__feed')feeds.forEach(f=>par.set(f,'__feed'));
+ while(q.length){const u=q.shift(),iu=byId(u),brk=!!iu&&['mcb','rcbo','fuse'].includes(TYPES[iu.k].d);
+  const ns=[...new Set(adj.get(u))].filter(v=>!seen.has(v)).sort((a,b)=>pos(a)-pos(b)),own=[],sib=[];
+  ns.forEach(v=>(brk&&par.has(u)&&combOnly.has(u+'|'+v)?sib:own).push(v));ns.forEach(v=>seen.add(v));
+  kids.set(u,own);own.forEach(v=>par.set(v,u));
+  if(sib.length){const pp=par.get(u);kids.set(pp,[...(kids.get(pp)||[]),...sib].sort((a,b)=>pos(a)-pos(b)));sib.forEach(v=>par.set(v,pp))}
+  q.push(...own,...sib)}
  const rest=devs.filter(i=>!seen.has(i.id)).sort((a,b)=>a.r-b.r||a.c-b.c).map(i=>i.id);
  kids.set(root,[...(kids.get(root)||[]),...rest]);rest.forEach(id=>kids.set(id,[]));
  return{root,kids,ph}}
@@ -809,7 +821,7 @@ function normCheck(add){const tr=schemaTree();if(!tr)return;const par=new Map();
   if(!rc&&/sv[ěe]t/.test(c))add(1,`${lab(it)} ${it.circ}: světelný okruh bez proudového chrániče – ČSN 33 2000-4-41 ed. 3, čl. 411.3.4`);
   const up=anc(id).find(a=>prot.includes(TYPES[a.k].d)&&amps(a.par));if(up&&In>amps(up.par))add(1,`${lab(it)} ${it.par} je větší než předřazený ${lab(up)} ${up.par}`)});
  st.items.filter(i=>TYPES[i.k].d==='rcd').forEach(it=>{const ks=tr.kids.get(it.id)||[],sum=ks.reduce((s2,k)=>s2+amps(byId(k).par),0),In=amps(it.par),load=sum*rdfOf(ks.length);
-  if(In&&load>In&&!anc(it.id).some(a=>prot.includes(TYPES[a.k].d)&&amps(a.par)&&amps(a.par)<=In))add(0,`${lab(it)} ${it.par}: jističe za ním ${sum} A × RDF ${rdfOf(ks.length)} = ${Math.round(load)} A > In chrániče – ověř, že ho jistí předřazený jistič do ${In} A`)});
+  const fA=amps(st.feed);if(In&&load>In&&!(fA&&fA<=In)&&!anc(it.id).some(a=>prot.includes(TYPES[a.k].d)&&amps(a.par)&&amps(a.par)<=In))add(0,`${lab(it)} ${it.par}: jističe za ním ${sum} A × RDF ${rdfOf(ks.length)} = ${Math.round(load)} A > In chrániče – ověř, že ho jistí předřazený jistič do ${In} A`)});
  if(!st.items.some(i=>TYPES[i.k].d==='main'))add(1,'Rozvaděč nemá hlavní vypínač');
  if(!st.items.some(i=>['spd','dcspd'].includes(TYPES[i.k].d)))add(0,'Bez přepěťové ochrany – posuď potřebu podle ČSN 33 2000-4-443')}
 const cutT=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
