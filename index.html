@@ -393,7 +393,7 @@ function renderPane(){let s='';
   <p class="muted">Zapni kreslení, klepni na svorku a pak na druhou. Vodič se sám vede lištovým kanálem.</p>
   <label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="autoW" ${autoW?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Barvu a průřez nastavit automaticky<br>(fáze navazuje na připojený vodič, průřez podle jističe)</label>
   <label>Barva nového vodiče</label>${colorChips(curCol,'data-col')}<label for="ncs">Průřez</label>${csSel(curCs,'ncs')}
-  <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?bulkCs('all','Změnit průřez všem vodičům')+Object.keys(COLORS).filter(c=>st.wires.some(w=>w.col===c)).map(c=>bulkCs('col:'+c,'Všem vodičům '+COLORS[c].n)).join('')+`<ul class="wl">${st.wires.map(wRow).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
+  <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?Object.keys(COLORS).filter(c=>st.wires.some(w=>w.col===c)).map(c=>bulkCs('col:'+c,'Všem vodičům '+COLORS[c].n)).join('')+`<ul class="wl">${st.wires.map(wRow).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
  else if(tab==='bom'){
   const used=st.items.reduce((a,i)=>a+TYPES[i.k].w,0),tot=st.rows*st.cols,ch=check();
   s=`<div class="stat"><div><b>${st.items.filter(i=>TYPES[i.k].d!=='blank').length}</b><br>přístrojů</div><div><b>${used}/${tot}</b><br>modulů obsazeno</div><div><b>${st.wires.length}</b><br>vodičů</div></div>
