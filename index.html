@@ -119,6 +119,7 @@ const TYPES={
  main3:{n:'Hlavní vypínač 3P',w:3,t:3,b:3,pre:'QA',par:'40 A',d:'main'},
  fuse3:{n:'Pojistkový odpínač 3P',w:3,t:3,b:3,pre:'FU',par:'gG 25A',d:'fuse'},
  spd4:{n:'Přepěťová ochrana T1+T2',w:4,t:4,b:1,pre:'FV',par:'T1+T2 3+1',d:'spd'},
+ spd3:{n:'Svodič přepětí 3 moduly',w:3,t:3,b:1,pre:'FV',par:'T1+T2 3+0',d:'spd'},
  km2:{n:'Stykač 2P',w:2,t:2,b:2,pre:'KM',par:'25A 230V',d:'km'},
  km4:{n:'Stykač 4P',w:3,t:4,b:4,pre:'KM',par:'40A 230V',d:'km'},
  imp:{n:'Impulsní relé',w:1,t:2,b:2,pre:'KA',par:'16A',d:'relay'},
@@ -140,8 +141,8 @@ const TYPES={
  bell:{n:'Zvonkový transformátor',w:2,t:2,b:3,pre:'T',par:'8/12/24 V',d:'bell'},
  blank:{n:'Záslepka',w:1,t:0,b:0,pre:'',par:'',d:'blank'}
 };
-const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcbo2','rcd2','rcd4','main3','fuse3','spd4']],['Spínání',['km2','km4','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorky a ostatní',['comb','nfi','nbar','pebar','bell','blank']]];
-const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcbo2:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,km2:2,km4:3,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,bell:2,comb:0,blank:0};
+const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcbo2','rcd2','rcd4','main3','fuse3','spd4','spd3']],['Spínání',['km2','km4','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorky a ostatní',['comb','nfi','nbar','pebar','bell','blank']]];
+const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcbo2:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,spd3:.5,km2:2,km4:3,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,bell:2,comb:0,blank:0};
 const rdfOf=n=>n>=10?.5:n>=6?.6:n>=4?.7:n>=2?.8:1;
 const COLORS={L1:{n:'L1 hnědá',c:'#7b4a26'},L2:{n:'L2 černá',c:'#222'},L3:{n:'L3 šedá',c:'#8b9096'},N:{n:'N modrá',c:'#2a6bd6'},PE:{n:'PE zž',c:'#2f9a40'},DCP:{n:'DC+ červená',c:'#d32f2f'},DCM:{n:'DC− černá',c:'#222'},CTL:{n:'Ovládání',c:'#e07a12'}};
 const CS=['1','1.5','2.5','4','6','10','16','25'];
@@ -311,7 +312,7 @@ function drawType0(k,par,br){
    s+=lever(wp/2-5,40.5,10,21)+`<rect x="${wp/2-6.5}" y="63.5" width="13" height="5.6" rx="1" fill="${B.tb}" stroke="#00000055" stroke-width=".5"/>`+txt(wp/2,67.8,'T',3.8,'font-weight="800" fill="#fff"')}break}
  case 'fuse':{const n=T.t,pw=wp/n;for(let i=0;i<n;i++){const x=i*pw;s+=`<rect x="${x+2}" y="21" width="${pw-4}" height="38" rx="2" fill="#2b2f34"/><path d="M${x+5} 26h${pw-10}M${x+5} 29h${pw-10}M${x+5} 32h${pw-10}" stroke="#555b62" stroke-width="1"/><circle cx="${x+pw/2}" cy="48" r="2.6" fill="#ffcc33"/>`}
   s+=txt(wp/2,67,P,5,'font-weight="700" fill="#1d2125"');break}
- case 'spd':case 'dcspd':{const lbl=d==='spd'?['L1','L2','L3','N-PE']:['+','−'];for(let i=0;i<T.w;i++){const x=i*M,last=d==='spd'&&i===T.w-1;s+=`<rect x="${x+2.2}" y="20" width="${M-4.4}" height="44" rx="1.5" fill="#f1f2f3" stroke="#a9aeb3" stroke-width=".6"/><rect x="${x+5}" y="25" width="${M-10}" height="6" rx="1" fill="${last?'#9aa0a6':'#3cb44b'}"/>`+txt(x+M/2,44,lbl[i]||'',5.2,'font-weight="700"')}
+ case 'spd':case 'dcspd':{const lbl=d==='spd'?(T.w===4?['L1','L2','L3','N-PE']:['L1','L2','L3']):['+','−'];for(let i=0;i<T.w;i++){const x=i*M,last=d==='spd'&&T.w===4&&i===T.w-1;s+=`<rect x="${x+2.2}" y="20" width="${M-4.4}" height="44" rx="1.5" fill="#f1f2f3" stroke="#a9aeb3" stroke-width=".6"/><rect x="${x+5}" y="25" width="${M-10}" height="6" rx="1" fill="${last?'#9aa0a6':'#3cb44b'}"/>`+txt(x+M/2,44,lbl[i]||'',5.2,'font-weight="700"')}
   s+=txt(wp/2,69.5,P,4.6,'font-weight="700" fill="#1d2125"');break}
  case 'km':s+=`<rect x="${wp/2-7}" y="25" width="14" height="10" rx="1.2" fill="#222"/><rect x="${wp/2-4}" y="27.5" width="8" height="5" fill="#ff9800"/><rect x="${wp/2-3}" y="42" width="6" height="9" rx="1" fill="url(#gK)"/>`+PT(62)+txt(wp/2,68.5,'A1  A2',4.2,'fill="#555"');break;
  case 'relay':s+=led(wp/2,27,'#43a047')+`<rect x="${wp/2-3}" y="36" width="6" height="12" rx="1.3" fill="url(#gK)"/>`+txt(wp/2,62,P,4.4,'font-weight="700"');break;
@@ -436,7 +437,7 @@ function renderAll(){renderCab();renderHint();renderTabs();renderPane()}
 /* ---------- checks ---------- */
 function csFor(In){for(const c of CS)if(MAXA[c]>=In&&+c>=1.5)return c;return CS[CS.length-1]}
 function termRole(id,t){const it=byId(id);if(!it)return null;const T=TYPES[it.k],i=+t.slice(1);
- if(T.d==='bar')return T.col==='pe'?'PE':'N';if(it.k==='spd4')return t[0]==='b'?'PE':i===3?'N':null;if((it.k==='rcd4'||it.k==='kwh3')&&i===3)return 'N';return null}
+ if(T.d==='bar')return T.col==='pe'?'PE':'N';if(it.k==='spd4')return t[0]==='b'?'PE':i===3?'N':null;if(it.k==='spd3')return t[0]==='b'?'PE':null;if((it.k==='rcd4'||it.k==='kwh3')&&i===3)return 'N';return null}
 function autoWire(a1,at,b1,bt){let col=curCol,cs=curCs,auto=false;if(!autoW)return{col,cs,auto};
  const ends=[[a1,at],[b1,bt]],ex=st.wires.find(w=>ends.some(([id,t])=>(w.a.id===id&&w.a.t===t)||(w.b.id===id&&w.b.t===t)));
  const role=termRole(a1,at)||termRole(b1,bt);
