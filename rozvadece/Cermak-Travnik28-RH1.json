@@ -641,8 +641,11 @@
   "mod": "17.5"
  },
  "seq": 327,
- "updated": "2026-12-02T13:02:35.406Z",
+ "updated": "2026-12-02T13:40:00.000Z",
  "xrows": [
   0
- ]
+ ],
+ "ghPath": "rozvadece/Cermak-Travnik28-RH1.json",
+ "libId": "rzcermak01",
+ "libName": "RH1 – Čermák – Čermák Jan – Trávník 28"
 }
