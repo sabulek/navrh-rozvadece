@@ -228,13 +228,14 @@ function preset(kind){
   }
   s.wires.forEach(w=>{w.cs='6'});
  }
+ s.wires.forEach(w=>{if(!(+w.cs>=6))w.cs='6'});
  s.seq=n;return s;
 }
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
-const PKEY='rozvadec-vodice-v1',savePref=()=>{try{localStorage.setItem(PKEY,JSON.stringify({curCol,curCs,autoW}))}catch(e){}};
+const PKEY='rozvadec-vodice-v2',savePref=()=>{try{localStorage.setItem(PKEY,JSON.stringify({curCol,curCs,autoW}))}catch(e){}};
 if(!st||!Array.isArray(st.items))st=preset('byt');
-let view='cab',hist=[],sel=null,selW=null,placeK=null,wireMode=false,pend=null,tab='lib',curCol='L1',curCs='2.5',autoW=true,zoom=0,drag=null,justDragged=false;
-try{const q=JSON.parse(localStorage.getItem('rozvadec-vodice-v1'))||{};if(COLORS[q.curCol])curCol=q.curCol;if(CS.includes(String(q.curCs)))curCs=String(q.curCs);if(typeof q.autoW==='boolean')autoW=q.autoW}catch(e){}
+let view='cab',hist=[],sel=null,selW=null,placeK=null,wireMode=false,pend=null,tab='lib',curCol='L1',curCs='6',autoW=true,zoom=0,drag=null,justDragged=false;
+try{const q=JSON.parse(localStorage.getItem('rozvadec-vodice-v2'))||{};if(COLORS[q.curCol])curCol=q.curCol;if(CS.includes(String(q.curCs)))curCs=String(q.curCs);if(typeof q.autoW==='boolean')autoW=q.autoW}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const pushH=()=>{hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()};
 const mut=fn=>{pushH();fn();save();renderAll()};
@@ -401,8 +402,8 @@ function renderPane(){let s='';
  else if(tab==='wires'){
   s=`<div class="row" style="margin-top:0"><button class="btn${wireMode?' on':''}" data-a="wmode">${wireMode?'Kreslení vodičů zapnuto':'Kreslit vodiče'}</button></div>
   <p class="muted">Zapni kreslení, klepni na svorku a pak na druhou. Vodič se sám vede lištovým kanálem.</p>
-  <label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="autoW" ${autoW?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Barvu a průřez nastavit automaticky<br>(fáze navazuje na připojený vodič, průřez podle jističe)</label>
-  <label>Barva nového vodiče</label>${colorChips(curCol,'data-col')}<label for="ncs">Průřez</label>${csSel(curCs,'ncs')}
+  <label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="autoW" ${autoW?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Barvu nastavit automaticky<br>(fáze navazuje na připojený vodič, N modrá, PE zelenožlutá)</label>
+  <label>Barva nového vodiče</label>${colorChips(curCol,'data-col')}<div class="g2"><div><label for="ptyp">Propoje – typ vodiče</label><select id="ptyp">${['CYA','CY'].map(v=>`<option${(st.ptyp||'CYA')===v?' selected':''}>${v}</option>`).join('')}</select></div><div><label for="ncs">Propoje – průřez</label>${csSel(curCs,'ncs')}</div></div><p class="muted">Propoje uvnitř rozvaděče mají jednotný průřez (obvykle 6 nebo 10 mm²). Vývody se dimenzují podle jištění u kabelu ve schématu.</p>
   <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?Object.keys(COLORS).filter(c=>st.wires.some(w=>w.col===c)).map(c=>bulkCs('col:'+c,'Všem vodičům '+COLORS[c].n)).join('')+`<ul class="wl">${st.wires.map(wRow).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
  else if(tab==='bom'){
   const used=st.items.reduce((a,i)=>a+TYPES[i.k].w,0),tot=st.rows*st.cols,ch=check();
@@ -442,15 +443,14 @@ function autoWire(a1,at,b1,bt){let col=curCol,cs=curCs,auto=false;if(!autoW)retu
  const ends=[[a1,at],[b1,bt]],ex=st.wires.find(w=>ends.some(([id,t])=>(w.a.id===id&&w.a.t===t)||(w.b.id===id&&w.b.t===t)));
  const role=termRole(a1,at)||termRole(b1,bt);
  if(role){col=role;auto=true}else if(ex&&ex.col!=='PE'&&ex.col!=='N'){col=ex.col;auto=true}
- let In=0;for(const [id,t] of ends){const it=byId(id);if(it&&t[0]==='b'&&['mcb','main','rcbo','fuse'].includes(TYPES[it.k].d))In=Math.max(In,amps(it.par))}
- if(In){cs=csFor(In);auto=true}else if(ex){cs=String(ex.cs);auto=true}
+ // propoje v rozvaděči mají jednotný průřez (výchozí 6 mm²); vývody se dimenzují podle jištění zvlášť (kabel ve schématu)
+ if(ex&&+ex.cs>+cs){cs=String(ex.cs);auto=true}
  return{col,cs,auto}}
 function amps(p){p=String(p||'');let m=p.match(/(\d+)\s*A\b/);if(m)return+m[1];m=p.match(/^[BCDKZ]\s*(\d+)/i);return m?+m[1]:0}
 function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.add(m);out.push({w,m})}};
  const conn=new Set();st.wires.forEach(w=>{conn.add(w.a.id+':'+w.a.t);conn.add(w.b.id+':'+w.b.t)});
  (st.combs||[]).forEach(cb=>combPins(cb).forEach(p=>conn.add(p.it.id+':'+p.key)));
  for(const w of st.wires)for(const [e] of [[w.a],[w.b]]){const it=byId(e.id);if(!it)continue;const T=TYPES[it.k];
-  if(e.t[0]==='b'&&['mcb','main','rcbo','fuse'].includes(T.d)){const In=amps(it.par),mx=MAXA[w.cs];if(In&&mx&&In>mx)add(1,`${lab(it)} (${it.par}): vývod ${csT(w.cs)} mm² je na ${In} A slabý, orientačně max. ${mx} A`)}
   if(T.d==='bar'&&T.col==='pe'&&w.col!=='PE')add(1,`${lab(it)}: na svorkovnici PE je vodič ${COLORS[w.col].n}`);
   if(T.d==='bar'&&T.col==='n'&&w.col!=='N'&&!(w.col==='PE'&&[w.a,w.b].some(x=>{const o=byId(x.id);return o&&TYPES[o.k].d==='bar'&&TYPES[o.k].col==='pe'})))add(1,`${lab(it)}: na svorkovnici N je vodič ${COLORS[w.col].n}`)}
  for(const it of sorted()){const T=TYPES[it.k];if(['bar','blank','main'].includes(T.d))continue;let m=0;for(let i=0;i<T.t;i++)if(!conn.has(it.id+':t'+i))m++;if(m)add(0,`${lab(it)}: nepřipojený přívod (${m} z ${T.t} svorek)`)}
@@ -557,6 +557,7 @@ pane.addEventListener('change',e=>{const t=e.target;if(t.id==='z-kaltyp'){render
  if(t.id==='p-brand')mut(()=>{st.brand=t.value});
  else if(t.id==='f-br'){const it=byId(sel);if(it)mut(()=>{if(t.value)it.br=t.value;else delete it.br})}
  else if(t.id==='ncs'){curCs=t.value;savePref();renderHint()}
+ else if(t.id==='ptyp'){mut(()=>st.ptyp=t.value)}
  else if(t.id==='autoW'){autoW=t.checked;savePref()}
  else if(t.dataset.wcs){const w=st.wires.find(x=>x.id===t.dataset.wcs);if(w)mut(()=>w.cs=t.value)}
  else if(t.dataset.wcol){const w=st.wires.find(x=>x.id===t.dataset.wcol);if(w)mut(()=>w.col=t.value)}
@@ -617,7 +618,7 @@ function sheetSVG(){const w=W(),h=H(),cut=(t,n)=>{t=String(t||'');return t.lengt
  if(st.feed)s+=T(12,157.6,cut(st.feed,150),2.2,'fill="#333"');
  s+=`<svg x="10" y="10" width="156" height="146" viewBox="-6 -6 ${w+12} ${h+12}" preserveAspectRatio="xMidYMid meet">${cabSVG(false)}</svg>`;
  const used=[...new Set(st.wires.map(x=>x.col+'|'+x.cs))];let lx=12;
- if(used.length){s+=T(12,161,'Vodiče:',2.4,'font-weight="700"');lx=26;for(const u of used.slice(0,9)){const [c,cs]=u.split('|'),col=COLORS[c];s+=`<path d="M${lx} 160.2h6" stroke="${col.c}" stroke-width="1.3"/>${c==='PE'?`<path d="M${lx} 160.2h6" stroke="#f1cf1f" stroke-width="1.3" stroke-dasharray="1 1"/>`:''}`+T(lx+7.2,161,`${col.n} ${csT(cs)}`,2.2);lx+=7.2+(col.n.length+csT(cs).length+1)*1.2+3;if(lx>190)break}}
+ if(used.length){const lt='Propoje '+(st.ptyp||'CYA')+':';s+=T(12,161,lt,2.4,'font-weight="700"');lx=13+lt.length*1.35;for(const u of used.slice(0,9)){const [c,cs]=u.split('|'),col=COLORS[c];s+=`<path d="M${lx} 160.2h6" stroke="${col.c}" stroke-width="1.3"/>${c==='PE'?`<path d="M${lx} 160.2h6" stroke="#f1cf1f" stroke-width="1.3" stroke-dasharray="1 1"/>`:''}`+T(lx+7.2,161,`${col.n} ${csT(cs)}`,2.2);lx+=7.2+(col.n.length+csT(cs).length+1)*1.2+3;if(lx>190)break}}
  const bx=170,items=sorted().filter(i=>TYPES[i.k].d!=='blank');s+=`<path d="M168 6V163" stroke="#222" stroke-width=".3"/>`+T(bx,13,'Rozpiska přístrojů',3.2,'font-weight="700"');
  const cx=[bx,bx+10,bx+35,bx+50,bx+70];['Ozn.','Přístroj','Param.','Kabel','Okruh'].forEach((t,i)=>s+=T(cx[i],19,t,2.2,'font-weight="700" fill="#555"'));s+=`<path d="M${bx} 20.5H289" stroke="#222" stroke-width=".25"/>`;
  const maxR=33;items.slice(0,maxR).forEach((it,i)=>{const y=24.5+i*4.15;s+=T(cx[0],y,cut(it.label,6),2.3,'font-weight="700"')+T(cx[1],y,cut(serOf(it.k,brOf(it))?brOf(it).t.split(' ')[0]+' '+serOf(it.k,brOf(it)):TYPES[it.k].n,21),2.2)+T(cx[2],y,cut(it.par,10),2.2)+T(cx[3],y,cut(it.cab,15),2.2)+T(cx[4],y,cut(it.circ,30),2.2)+`<path d="M${bx} ${y+1.4}H289" stroke="#ccc" stroke-width=".15"/>`});
