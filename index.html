@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Návrh rozvaděče</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#1f5fd1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rozvaděč"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -548,7 +550,14 @@ function libOpen(id,asTpl){const r=(libList||[]).find(x=>x.id===id);if(!r)return
  d.items=d.items.filter(i=>TYPES[i.k]);pushH();st=Object.assign(blankSt(),d);if(asTpl){delete st.libId;delete st.libName;st.name=st.name+' (kopie)'}else{st.libId=r.id;st.libName=r.name}
  sel=selW=null;zoom=0;libDel=null;save();renderAll();toast(asTpl?'Nový rozvaděč podle šablony – nezapomeň ho uložit':'Otevřeno: '+r.name)}
 async function libRemove(id){if(libDel!==id){libDel=id;renderPane();return}libDel=null;try{await LIB.doc(id).delete();if(st.libId===id){delete st.libId;save()}toast('Smazáno z knihovny')}catch(e){toast('Smazání se nepodařilo')}renderPane()}
-async function saveFile(fn,data){const dl=await getDl();if(!dl){try{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Staženo: '+fn)}catch(e){toast('Soubor se nepodařilo uložit')}return}
+const MIME={pdf:'application/pdf',png:'image/png',json:'application/json',svg:'image/svg+xml',csv:'text/csv'};
+function shareBar(file){let b=document.getElementById('shareBar');if(!b){b=document.createElement('div');b.id='shareBar';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:flex;gap:8px;align-items:center;background:#1d2125;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:15px;max-width:94vw';document.body.appendChild(b)}
+ b.innerHTML='';const t=document.createElement('span');t.textContent='Soubor je připravený: '+file.name;t.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';const go=document.createElement('button');go.className='btn pri';go.textContent='Sdílet / uložit';const x=document.createElement('button');x.className='btn';x.textContent='✕';x.setAttribute('aria-label','Zavřít');
+ go.onclick=async()=>{try{await navigator.share({files:[file],title:file.name})}catch(e){if(e&&e.name!=='AbortError')dlLink(file)}b.remove()};x.onclick=()=>b.remove();b.append(t,go,x)}
+function dlLink(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=b.name||'soubor';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function saveFile(fn,data){const dl=await getDl();if(!dl){try{const ext=(fn.split('.').pop()||'').toLowerCase(),file=new File([data],fn,{type:MIME[ext]||(data instanceof Blob&&data.type)||'application/octet-stream'});
+ if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});toast('Hotovo: '+fn)}catch(e){if(e&&e.name==='AbortError')toast('Sdílení zrušeno');else shareBar(file)}return}
+ dlLink(file);toast('Staženo: '+fn)}catch(e){toast('Soubor se nepodařilo uložit')}return}
  try{await dl.save({filename:fn,data});toast('Uloženo: '+fn)}catch(err){const c=err&&err.code;toast(c==='declined'?'Uložení zrušeno':c==='host_unavailable'?'Tahle aplikace neumí ukládat – otevři návrh v prohlížeči.':'Soubor se nepodařilo uložit')}}
 function saveJson(){saveFile(slug(st.name)+'.json',JSON.stringify(st,null,1))}
 $('fileIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items)||!Array.isArray(d.wires)||!d.rows||!d.cols)throw 0;
@@ -792,4 +801,5 @@ window.__rz={buildExport,sheetSVG};
 renderAll();
 }
 </script>
+<script>if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body></html>
