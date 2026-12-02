@@ -344,11 +344,11 @@
   },
   {
    "id": "i31",
-   "k": "nbarw",
+   "k": "nbar",
    "r": 5,
    "c": 0,
    "label": "XN",
-   "par": "32× 0,75–16 mm²",
+   "par": "7× 16 mm²",
    "circ": "Nulová svorkovnice N",
    "cab": "",
    "pv": "0"
