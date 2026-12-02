@@ -124,6 +124,7 @@ const TYPES={
  km2:{n:'Stykač 2P',w:2,t:2,b:2,pre:'KM',par:'25A 230V',d:'km'},
  km4:{n:'Stykač 4P',w:3,t:4,b:4,pre:'KM',par:'40A 230V',d:'km'},
  imp:{n:'Impulsní relé',w:1,t:2,b:2,pre:'KA',par:'16A',d:'relay'},
+ rel:{n:'Instalační relé',w:1,t:2,b:2,pre:'KA',par:'Z-R230/SS 20 A',d:'relay'},
  tim:{n:'Časové relé',w:1,t:2,b:2,pre:'KT',par:'0,1s–10h',d:'timer'},
  mon:{n:'Hlídač fází',w:2,t:3,b:2,pre:'KF',par:'3×400V',d:'mon'},
  kwh1:{n:'Elektroměr 1f',w:2,t:2,b:2,pre:'P',par:'MID 45A',d:'meter'},
@@ -150,8 +151,15 @@ const TYPES={
  bell:{n:'Zvonkový transformátor',w:2,t:2,b:3,pre:'T',par:'8/12/24 V',d:'bell'},
  blank:{n:'Záslepka',w:1,t:0,b:0,pre:'',par:'',d:'blank'}
 };
-const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcbo2','rcd2','rcd4','main3','fuse3','spd4','spd3']],['Spínání',['km2','km4','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorkovnice N a PE',['nbar2','nbar','nbar6','nbarw','nbark','nfi','pebar2','pebar','pebar6','pebarw','pebark']],['Ostatní',['comb','bell','blank']]];
-const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcbo2:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,spd3:.5,km2:2,km4:3,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,nbar2:0,pebar2:0,nbar6:0,pebar6:0,nbarw:0,pebarw:0,nbark:0,pebark:0,bell:2,comb:0,blank:0};
+const CATS=[['Jištění',['mcb1','mcb2','mcb3','rcbo','rcbo2','rcd2','rcd4','main3','fuse3','spd4','spd3']],['Spínání',['km2','km4','rel','imp','tim','mon']],['Měření a řízení',['kwh1','kwh3','plc','psu','lamp','sock']],['FVE / DC',['dcsw','dcfuse','dcspd']],['Svorkovnice N a PE',['nbar2','nbar','nbar6','nbarw','nbark','nfi','pebar2','pebar','pebar6','pebarw','pebark']],['Ostatní',['comb','bell','blank']]];
+const PV={mcb1:2.5,mcb2:5,mcb3:7.5,rcbo:3,rcbo2:3,rcd2:1.5,rcd4:3,main3:3,fuse3:7.5,spd4:.5,spd3:.5,km2:2,km4:3,rel:1,imp:1,tim:1,mon:1,kwh1:1.5,kwh3:3,plc:3,psu:3,lamp:1,sock:0,dcsw:2,dcfuse:3,dcspd:.5,nbar:0,pebar:0,nfi:0,nbar2:0,pebar2:0,nbar6:0,pebar6:0,nbarw:0,pebarw:0,nbark:0,pebark:0,bell:2,comb:0,blank:0};
+// ztráta cívky (trvale buzená) – počítá se i při nezatížených kontaktech; orientační, uprav podle katalogu
+const PCOIL={km2:2.2,km4:3.8,rel:2.2,imp:0};
+// katalogové ztráty konkrétních typů (podle textu v parametrech/okruhu přístroje)
+const PNCAT=[{re:/PF7[\s-]*40\s*\/\s*4\s*\/\s*0?03|PF7\b.*?40\s*A?\s*\/\s*30\s*mA|40\s*A?\s*\/\s*30\s*mA.*PF7\b/i,k:['rcd4'],pn:13.1,src:'Eaton PF7-40/4/003 (ED2022/2023)'}];
+const catPn=it=>{const t=(it.par||'')+' '+(it.circ||'');return PNCAT.find(c=>c.k.includes(it.k)&&c.re.test(t))||null};
+const pnOf=it=>{const v=parseFloat(String(it.pv??'').replace(',','.'));if(!isNaN(v))return v;const c=catPn(it);return c?c.pn:(PV[it.k]??1)};
+const coilOf=it=>{if(!(it.k in PCOIL))return 0;const v=parseFloat(String(it.pc??'').replace(',','.'));return isNaN(v)?PCOIL[it.k]:v};
 const rdfOf=n=>n>=10?.5:n>=6?.6:n>=4?.7:n>=2?.8:1;
 const COLORS={L1:{n:'L1 hnědá',c:'#7b4a26'},L2:{n:'L2 černá',c:'#222'},L3:{n:'L3 šedá',c:'#8b9096'},N:{n:'N modrá',c:'#2a6bd6'},PE:{n:'PE zž',c:'#2f9a40'},DCP:{n:'DC+ červená',c:'#d32f2f'},DCM:{n:'DC− černá',c:'#222'},CTL:{n:'Ovládání',c:'#e07a12'}};
 const CS=['1','1.5','2.5','4','6','10','16','25'];
@@ -173,7 +181,7 @@ const DEFS=`<linearGradient id="gEnc" x1="0" y1="0" x2="0" y2="1"><stop offset="
 document.getElementById('defs').innerHTML=DEFS;
 
 /* ---------- state ---------- */
-function docDef(){return{cis:'',vc:'',rok:String(new Date().getFullYear()),typ:'DBO – rozvaděč pro obsluhu laiky',skrin:'',In:'',Icc:'6 kA',ip:'IP40',tr:'II',sit:'TN-C-S',inst:'vnitřní, nástěnný',adr:'Černá u Bohdanče 186, 533 41 Černá u Bohdanče',ico:'17433061',misto:'Černá u Bohdanče',fce:'jednatel',ku:'',dat:'',pe:'',pcond:'20',mod:'17.5'}}
+function docDef(){return{cis:'',vc:'',rok:String(new Date().getFullYear()),typ:'DBO – rozvaděč pro obsluhu laiky',skrin:'',In:'',Icc:'6 kA',ip:'IP40',tr:'II',sit:'TN-C-S',inst:'vnitřní, nástěnný',adr:'Černá u Bohdanče 186, 533 41 Černá u Bohdanče',ico:'17433061',misto:'Černá u Bohdanče',fce:'jednatel',ku:'',dat:'',pe:'',pcond:'20',dT:'35',mod:'17.5'}}
 const blankSt=()=>({v:1,name:'RE1 – nový rozvaděč',job:'',place:'',feed:'',firm:'Dámelektriku s.r.o.',author:'Michal Sabol',date:today(),dwg:'E-01',rows:3,cols:18,items:[],wires:[],combs:[],doc:docDef(),brand:'noark',seq:1});
 function preset(kind){
  const s=blankSt();let n=1;
@@ -251,6 +259,8 @@ const pushH=()=>{hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()};
 const mut=fn=>{pushH();fn();save();renderAll()};
 const byId=id=>st.items.find(i=>i.id===id);
 const W=()=>X0+st.cols*M+30,H=()=>TOP+st.rows*ROWH;
+// řady se svorkovnicemi N/PE umístěnými přímo ve skříni (mimo DIN lištu) – nepočítají se do řad a modulů skříně
+const isX=r=>(st.xrows||[]).includes(r),dinRows=()=>st.rows-(st.xrows||[]).filter(r=>r<st.rows).length,dinUsed=()=>st.items.filter(i=>!isX(i.r)).reduce((a,i)=>a+TYPES[i.k].w,0);
 const rowY=r=>TOP+r*ROWH,ductY=k=>TOP+k*ROWH-26;
 const sorted=()=>[...st.items].sort((a,b)=>a.r-b.r||a.c-b.c);
 const lab=it=>it.label||TYPES[it.k].n;
@@ -368,7 +378,7 @@ function cabSVG(ui){
  const w=W(),h=H(),rl=st.cols*M+16;let s=`<rect x="0" y="0" width="${w}" height="${h}" rx="9" fill="url(#gEnc)" stroke="#9ea29e" stroke-width="1.2"/><rect x="7" y="7" width="${w-14}" height="${h-14}" rx="5" fill="#dcdedb" stroke="#c3c6c2"/>`;
  for(let k=0;k<=st.rows;k++)s+=ductH(ductY(k),12,w-12);
  s+=ductV(26,12,h-12);
- for(let r=0;r<st.rows;r++){const y=rowY(r)+DH/2;s+=`<rect x="${X0-8}" y="${y-17.5}" width="${rl}" height="35" fill="url(#gRail)" stroke="#8e959c" stroke-width=".6"/><path d="M${X0-2} ${y}H${X0+rl-14}" stroke="#7b838b" stroke-width="5" stroke-dasharray="14 11" stroke-linecap="round"/>`;
+ for(let r=0;r<st.rows;r++){const y=rowY(r)+DH/2;s+=isX(r)?`<rect x="${X0-8}" y="${rowY(r)-6}" width="${rl}" height="${DH+12}" rx="4" fill="#ecede9" stroke="#9aa09a" stroke-width=".8" stroke-dasharray="6 4"/>`+txt(X0+rl/2-8,rowY(r)+DH+1,'svorkovnice ve skříni – mimo DIN',7,'fill="#6b716b" font-style="italic"'):`<rect x="${X0-8}" y="${y-17.5}" width="${rl}" height="35" fill="url(#gRail)" stroke="#8e959c" stroke-width=".6"/><path d="M${X0-2} ${y}H${X0+rl-14}" stroke="#7b838b" stroke-width="5" stroke-dasharray="14 11" stroke-linecap="round"/>`;
   if(ui&&placeK)s+=`<rect x="${X0-8}" y="${rowY(r)-4}" width="${rl}" height="${DH+8}" fill="#1f5fd1" fill-opacity=".07" stroke="#1f5fd1" stroke-opacity=".5" stroke-dasharray="4 3"/>`;
 }
  for(const it of st.items){const T=TYPES[it.k],x=X0+it.c*M,y=rowY(it.r),wp=T.w*M,isS=ui&&it.id===sel;
@@ -416,7 +426,7 @@ function renderPane(){let s='';
    <label for="f-circ">Okruh / popis</label><input id="f-circ" data-f="circ" value="${esc(it.circ)}" placeholder="např. Zásuvky kuchyň">
    <label for="f-cab">Kabel</label><input id="f-cab" data-f="cab" value="${esc(it.cab)}" placeholder="např. CYKY-J 3×2,5">
    ${BR.noark.s[T.d]?`<label for="f-br">Výrobce</label>${brSel(it.br||'','f-br',true)}`:''}
-   <label for="f-pv">Ztrátový výkon při In [W]</label><input id="f-pv" data-f="pv" value="${esc(it.pv??'')}" placeholder="${PV[it.k]??''} W (výchozí)">
+   <label for="f-pv">Ztrátový výkon při In [W]</label><input id="f-pv" data-f="pv" value="${esc(it.pv??'')}" placeholder="${catPn(it)?catPn(it).pn+' W ('+catPn(it).src+')':(PV[it.k]??'')+' W (výchozí)'}">${it.k in PCOIL?`<label for="f-pc">Ztráta cívky P<sub>cívka</sub> [W] – započte se i bez zátěže</label><input id="f-pc" data-f="pc" value="${esc(it.pc??'')}" placeholder="${PCOIL[it.k]} W (orientačně, uprav dle katalogu)">`:''}
    <div class="row"><button class="btn" data-a="mvL">◀ Posun</button><button class="btn" data-a="mvR">Posun ▶</button><button class="btn" data-a="dup">Duplikovat</button><button class="btn del" data-a="delsel">Smazat</button></div>`;
    const mw=st.wires.filter(x=>x.a.id===it.id||x.b.id===it.id);if(mw.length)s+=`<h3>Vodiče přístroje (${mw.length})</h3>${bulkCs('dev:'+it.id,'Změnit průřez všem')}<ul class="wl">${mw.map(wRow).join('')}</ul>`}
   else if(w){s=`<h3>Vodič</h3><p class="muted">${esc(wdesc(w))}</p><label>Barva</label>${colorChips(w.col,'data-wc')}<label for="wcs">Průřez</label>${csSel(w.cs,'wcs')}<div class="row"><button class="btn del" data-a="delw">Smazat vodič</button></div>`}
@@ -428,7 +438,7 @@ function renderPane(){let s='';
   <label>Barva nového vodiče</label>${colorChips(curCol,'data-col')}<div class="g2"><div><label for="ptyp">Propoje – typ vodiče</label><select id="ptyp">${['CYA','CY'].map(v=>`<option${(st.ptyp||'CYA')===v?' selected':''}>${v}</option>`).join('')}</select></div><div><label for="ncs">Propoje – průřez</label>${csSel(curCs,'ncs')}</div></div><p class="muted">Propoje uvnitř rozvaděče mají jednotný průřez (obvykle 6 nebo 10 mm²). Vývody se dimenzují podle jištění u kabelu ve schématu.</p>
   <h3>Vodiče (${st.wires.length})</h3>${st.wires.length?Object.keys(COLORS).filter(c=>st.wires.some(w=>w.col===c)).map(c=>bulkCs('col:'+c,'Všem vodičům '+COLORS[c].n)).join('')+`<ul class="wl">${st.wires.map(wRow).join('')}</ul>`:'<div class="empty">Zatím žádné vodiče.</div>'}`}
  else if(tab==='bom'){
-  const used=st.items.reduce((a,i)=>a+TYPES[i.k].w,0),tot=st.rows*st.cols,ch=check();
+  const used=dinUsed(),tot=dinRows()*st.cols,ch=check();
   s=`<div class="stat"><div><b>${st.items.filter(i=>TYPES[i.k].d!=='blank').length}</b><br>přístrojů</div><div><b>${used}/${tot}</b><br>modulů obsazeno</div><div><b>${st.wires.length}</b><br>vodičů</div></div>
   <h3>Kontrola</h3>${ch.length?`<ul class="wl chk">${ch.map(c=>`<li class="w${c.w}">${c.w?'⚠ ':'• '}${esc(c.m)}</li>`).join('')}</ul><p class="muted">Kontrola průřezů je orientační – dimenzování dle způsobu uložení (ČSN 33 2000-5-52) ověř.</p>`:'<p style="color:var(--ok)">Bez nálezů.</p>'}
   ${heatHTML()}<h3>Rozpiska přístrojů</h3><table><thead><tr><th>Ozn.</th><th>Přístroj</th><th>Param.</th><th>Kabel</th><th>Okruh</th></tr></thead><tbody>${sorted().filter(i=>TYPES[i.k].d!=='blank').map(i=>`<tr><td>${esc(i.label)}</td><td>${esc(TYPES[i.k].n)}${serOf(i.k,brOf(i))?`<br><small style="color:var(--mut)">${esc(brOf(i).t+' '+serOf(i.k,brOf(i)))}</small>`:''}</td><td>${esc(i.par)}</td><td>${esc(i.cab)}</td><td>${esc(i.circ)}</td></tr>`).join('')}</tbody></table>`}
@@ -453,6 +463,7 @@ function renderPane(){let s='';
   const F=(f,l)=>`<label for="p-${f}">${l}</label><input id="p-${f}" data-p="${f}" value="${esc(st[f])}">`;
   s=`<h3>Rohové razítko</h3>${F('name','Název rozvaděče')}${F('job','Zakázka / objekt')}${F('place','Místo')}${F('feed','Přívod / síť')}<div class="g2"><div>${F('firm','Zhotovitel')}</div><div>${F('author','Vypracoval')}</div><div>${F('date','Datum')}</div><div>${F('dwg','Výkres č.')}</div></div>
   <h3>Skříň</h3><div class="g2"><div><label for="p-rows">Počet řad</label><select id="p-rows">${[1,2,3,4,5,6,7,8].map(v=>`<option${v===st.rows?' selected':''}>${v}</option>`).join('')}</select></div><div><label for="p-cols">Modulů v řadě</label><select id="p-cols">${[12,14,18,24,36].map(v=>`<option${v===st.cols?' selected':''}>${v}</option>`).join('')}</select></div></div>
+  <label>Svorkovnice N/PE přímo ve skříni (mimo DIN lištu)</label><div class="row" style="flex-wrap:wrap;gap:6px 14px">${Array.from({length:st.rows},(_,r)=>`<label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input type="checkbox" data-xr="${r}"${isX(r)?' checked':''}> řada ${r+1}</label>`).join('')}</div><p class="muted">Označená řada se kreslí bez DIN lišty a nepočítá se do počtu řad a modulů skříně (${dinRows()} × ${st.cols} mod.). Smí obsahovat jen svorkovnice.</p>
   ${docFields()}
   <h3>Export</h3><div class="row"><button class="btn pri" data-a="all">Kompletní dokumentace PDF</button></div>${(()=>{const sk=skipInfo();return sk.length?`<div class="empty" style="border-color:var(--warn);color:var(--ink);margin-top:10px"><b style="color:var(--warn)">Tyto listy se do PDF nedostanou:</b><ul style="margin:6px 0 0;padding-left:20px">${sk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p style="color:var(--ok);margin:8px 0 0">✓ Dokumentace bude úplná, včetně oteplení a kusového ověření.</p>'})()}<p class="muted">Titulní list s obsahem, prohlášení o shodě, přehledové schéma, pohled s rozpiskou, výrobní štítek a popisky přístrojů v jednom souboru.</p><div class="row"><button class="btn" data-a="pdf">Jen výkresy PDF</button><button class="btn" data-a="png">PNG</button></div>
   <h3>Soubor projektu</h3><div class="row"><button class="btn" data-a="savej">Uložit .json</button><button class="btn" data-a="openj">Otevřít .json</button></div>
@@ -486,7 +497,8 @@ function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.a
  for(const it of sorted()){const T=TYPES[it.k];if(['bar','blank','main','nfi','comb'].includes(T.d)||ext.has(it.id))continue;const cnt=(p,n)=>{let c=0;for(let i=0;i<n;i++)if(conn.has(it.id+':'+p+i))c++;return c};
   const ct=cnt('t',T.t),cb=cnt('b',T.b);if(!ct&&!cb){if(T.t)add(0,`${lab(it)}: přístroj není připojený`);continue}
   const n=ct?T.t:T.b,c=ct||cb;if(c<n&&(['rcd','meter'].includes(T.d)||(T.d==='mcb'&&n>1)))add(0,`${lab(it)}: připojeno jen ${c} z ${n} pólů`)}
- normCheck(add);const hh=heat();if(hh&&hh.ok===false)add(1,`Oteplení: Ptot ${hh.ptot.toFixed(1)} W překračuje Pe skříně ${hh.pe} W (ČSN EN 61439-1 čl. 10.10)`);
+ (st.xrows||[]).forEach(r=>st.items.filter(i=>i.r===r&&!['bar','blank'].includes(TYPES[i.k].d)).forEach(it=>add(1,`${lab(it)}: řada ${r+1} je označená jako svorkovnice mimo DIN – přístroj patří na DIN lištu`)));
+ normCheck(add);const hh=heat();if(hh)hh.over.forEach(o=>add(1,`${lab(o.it)} ${o.it.par}: ve výpočtu oteplení zatížen ${o.I.toFixed(1)} A = ${Math.round(o.pct)} % In > 80 % – ověření oteplení výpočtem (ČSN EN IEC 61439-1 čl. 10.10.4.2.1) nelze použít`));if(hh&&hh.okP===false)add(1,`Oteplení: Ptot ${hh.ptot.toFixed(1)} W překračuje Pe skříně ${hh.pe} W (ČSN EN 61439-1 čl. 10.10)`);
  return out.sort((a,b)=>b.w-a.w)}
 
 /* ---------- interactions ---------- */
@@ -605,7 +617,10 @@ pane.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.zv!==undefined){st.kz=kzD();st.kz.res=Object.assign({},st.kz.res,{[t.dataset.zv]:t.value});save()}
  else if(t.dataset.d){st.doc=Object.assign(docDef(),st.doc||{});st.doc[t.dataset.d]=t.value;save()}});
 pane.addEventListener('change',e=>{const t=e.target;if(t.id==='ghAuto'){gh.auto=t.checked;try{localStorage.setItem('rozvadec-gh-auto',gh.auto?'1':'')}catch(e){}return}if(t.id==='z-kaltyp'){renderPane();return}
- if(t.id==='d-encl'){const x=ENCL[+t.value];if(t.value!==''&&x){mut(()=>{st.doc=Object.assign(docDef(),st.doc||{},{skrin:x.n,ip:x.ip,inst:x.inst,pe:x.pe})});toast('Skříň '+x.n+' – Pe '+x.pe+' W')}return}
+ if(t.id==='d-encl'){const x=ENCL[+t.value];if(t.value!==''&&x){const dT=(st.doc&&st.doc.dT)||'35',pe=pePick(x,dT);mut(()=>{st.doc=Object.assign(docDef(),st.doc||{},{skrin:x.n,ip:x.ip,inst:x.inst,pe})});toast('Skříň '+x.n+' – Pe '+(pe||'?')+' W při ΔT '+dT+' K')}return}
+ if(t.id==='d-dT'){const v=t.value;mut(()=>{st.doc=Object.assign(docDef(),st.doc||{});st.doc.dT=v;const x=enclOf(st.doc);if(x){const pe=pePick(x,v);if(pe)st.doc.pe=pe;else toast('Pe pro ΔT '+v+' K u této skříně v databázi není – doplň ručně')}});return}
+ if(t.dataset.xr!==undefined){const r=+t.dataset.xr,bad=st.items.filter(i=>i.r===r&&!['bar','blank'].includes(TYPES[i.k].d));if(t.checked&&bad.length){toast('V řadě '+(r+1)+' jsou přístroje ('+bad.map(lab).join(', ')+') – mimo DIN smí být jen svorkovnice');renderPane();return}
+  mut(()=>{const x=new Set(st.xrows||[]);t.checked?x.add(r):x.delete(r);st.xrows=[...x].sort((a,b)=>a-b);if(!st.xrows.length)delete st.xrows});renderAll();return}
  if(t.id==='p-brand')mut(()=>{st.brand=t.value});
  else if(t.id==='f-br'){const it=byId(sel);if(it)mut(()=>{if(t.value)it.br=t.value;else delete it.br})}
  else if(t.id==='ncs'){curCs=t.value;savePref();renderHint()}
@@ -617,7 +632,7 @@ pane.addEventListener('change',e=>{const t=e.target;if(t.id==='ghAuto'){gh.auto=
  else if(t.id==='wcs'){const w=st.wires.find(x=>x.id===selW);if(w)mut(()=>w.cs=t.value)}
  else if(t.id==='p-rows'||t.id==='p-cols'){const rows=t.id==='p-rows'?+t.value:st.rows,cols=t.id==='p-cols'?+t.value:st.cols;
   if(st.items.some(i=>i.r>=rows||i.c+TYPES[i.k].w>cols)){toast('Některé přístroje by se nevešly – nejdřív je přesuň');renderPane();return}
-  mut(()=>{st.rows=rows;st.cols=cols});zoom=0;renderCab()}
+  mut(()=>{st.rows=rows;st.cols=cols;if(st.xrows){st.xrows=st.xrows.filter(r=>r<rows);if(!st.xrows.length)delete st.xrows}});zoom=0;renderCab()}
  else if(t.matches('input[data-f],input[data-p],input[data-z],input[data-zr]'))renderPane()});
 $('bUndo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());if(sel&&!byId(sel))sel=null;if(selW&&!st.wires.some(w=>w.id===selW))selW=null;save();renderAll()};
 $('bWire').onclick=()=>{view='cab';$('bSch').classList.remove('on');toggleWire()};
@@ -717,8 +732,8 @@ function sheetSVG(){const w=W(),h=H(),cut=(t,n)=>{t=String(t||'');return t.lengt
  const cx=[bx,bx+10,bx+35,bx+50,bx+70];['Ozn.','Přístroj','Param.','Kabel','Okruh'].forEach((t,i)=>s+=T(cx[i],19,t,2.2,'font-weight="700" fill="#555"'));s+=`<path d="M${bx} 20.5H289" stroke="#222" stroke-width=".25"/>`;
  const maxR=33;items.slice(0,maxR).forEach((it,i)=>{const y=24.5+i*4.15;s+=T(cx[0],y,cut(it.label,6),2.3,'font-weight="700"')+T(cx[1],y,cut(serOf(it.k,brOf(it))?brOf(it).t.split(' ')[0]+' '+serOf(it.k,brOf(it)):TYPES[it.k].n,21),2.2)+T(cx[2],y,cut(it.par,10),2.2)+T(cx[3],y,cut(it.cab,15),2.2)+T(cx[4],y,cut(it.circ,30),2.2)+`<path d="M${bx} ${y+1.4}H289" stroke="#ccc" stroke-width=".15"/>`});
  if(items.length>maxR)s+=T(bx,24.5+maxR*4.15,`… a dalších ${items.length-maxR} položek`,2.2,'fill="#555"');
- {const h=heat();if(h)s+=T(bx,156.4,`Oteplení: Ptot = ${h.ptot.toFixed(1)} W${h.pe!==null?` · Pe skříně = ${h.pe} W · ${h.ok?'vyhovuje':'NEVYHOVUJE'}`:''}`,2.2,'fill="#555"')}
- const used2=st.items.reduce((a,i)=>a+TYPES[i.k].w,0);s+=T(bx,160,`Skříň ${st.rows} × ${st.cols} mod. · obsazeno ${used2}/${st.rows*st.cols}`,2.2,'fill="#555"');
+ {const h=heat();if(h)s+=T(bx,156.4,`Oteplení: Ptot = ${h.ptot.toFixed(1)} W${h.pe!==null?` · Pe skříně = ${h.pe} W (ΔT ${h.dT} K) · ${h.ok?'vyhovuje':'NEVYHOVUJE'}`:''}`,2.2,'fill="#555"')}
+ const used2=dinUsed(),xr=st.rows-dinRows();s+=T(bx,160,`Skříň ${dinRows()} × ${st.cols} mod. · obsazeno ${used2}/${dinRows()*st.cols}${xr?' · svorkovnice N/PE ve skříni mimo DIN':''}`,2.2,'fill="#555"');
  const cell=(x,y,w2,h2,l,v,fs=3)=>`<rect x="${x}" y="${y}" width="${w2}" height="${h2}" fill="none" stroke="#222" stroke-width=".3"/>`+T(x+1.2,y+2.6,l,1.8,'fill="#666"')+T(x+1.2,y+h2-2.2,cut(v,Math.floor((w2-2)/(fs*.55))),fs,'font-weight="600"');
  s+=`<rect x="6" y="163" width="285" height="41" fill="#fff" stroke="#222" stroke-width=".5"/>`;
  s+=cell(6,163,150,14,'Název rozvaděče',st.name,4.4)+cell(156,163,45,14,'Výkres č.',st.dwg)+cell(201,163,30,14,'List','2 / 2')+cell(231,163,60,14,'Datum',st.date);
@@ -758,7 +773,7 @@ function schemaTree(){
  const rest=devs.filter(i=>!seen.has(i.id)).sort((a,b)=>a.r-b.r||a.c-b.c).map(i=>i.id);
  kids.set(root,[...(kids.get(root)||[]),...rest]);rest.forEach(id=>kids.set(id,[]));
  kids.forEach((v,k)=>v.sort(bypos));
- return{root,kids,ph}}
+ return{root,kids,ph,loose:new Set(rest)}}
 function schemaSheetSVG(full){
  const T=(x,y,t,fs,o='')=>`<text x="${x}" y="${y}" font-size="${fs}" font-family="Arial,Helvetica,sans-serif" ${o}>${esc(t)}</text>`,cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t},L=(x1,y1,x2,y2,w=.35)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111" stroke-width="${w}" fill="none"/>`;
  let s=`<rect width="297" height="210" fill="#fff"/><rect x="6" y="6" width="285" height="198" fill="none" stroke="#222" stroke-width=".5"/>`;
@@ -845,30 +860,46 @@ async function buildExport(kind){
  if(kind==='png'){const cv=await rasterize(view==='sch'?schemaSheetSVG(true):sheetSVG(),3508,2480);return new Promise(r=>cv.toBlob(r,'image/png'))}
  const pages=[];for(const sv of [schemaSheetSVG(true),sheetSVG()]){const cv=await rasterize(sv,3508,2480);const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));pages.push({jpg:new Uint8Array(await jb.arrayBuffer()),w:cv.width,h:cv.height})}
  return new Blob([makePdf(pages)],{type:'application/pdf'})}
-function heat(){const tr=schemaTree();if(!tr)return null;const d=Object.assign(docDef(),st.doc||{});
- const outs=[];tr.kids.forEach((ks,id)=>{const it=byId(id)||{};if(id!==tr.root&&id!=='__feed'&&(!ks.length||it.cab))outs.push(id)});
- const n=outs.length,rdfv=rdfOf(n),cur=new Map();
- const calc=id=>{const it=byId(id)||{par:''},ks=tr.kids.get(id)||[],In=amps(it.par);let I=ks.reduce((s2,k)=>s2+calc(k),0);if(!ks.length||it.cab)I=Math.max(I,In*rdfv);if(In)I=Math.min(I,In);cur.set(id,I);return I};
+const inAOf=d=>amps((d||Object.assign(docDef(),st.doc||{})).In)||amps(st.feed)||0;
+const nPh=k=>TYPES[k].t>=3?3:1;
+function heat(){const tr=schemaTree();if(!tr)return null;const d=Object.assign(docDef(),st.doc||{}),inA=inAOf(d),L=['L1','L2','L3'];
+ const loose=tr.loose||new Set(),outs=[];tr.kids.forEach((ks,id)=>{const it=byId(id)||{};if(id!==tr.root&&id!=='__feed'&&!loose.has(id)&&(!ks.length||it.cab))outs.push(id)});
+ const n=outs.length,rdfv=rdfOf(n),cur=new Map(),over=[],feedD=['main','rcd','rcbo'];
+ // proud po fázích: 1P vývody se sčítají jen na své fázi, vícefázový přístroj nese proud nejzatíženější fáze
+ const phs=it=>{const p=[...(tr.ph.get(it.id)||[])].filter(x=>L.includes(x)).sort();return nPh(it.k)===3?(p.length>=2?p:L):p.slice(0,1)};
+ const calc=id=>{const it=byId(id),ks=(tr.kids.get(id)||[]).filter(k=>!loose.has(k)),v=[0,0,0];
+  ks.forEach(k=>{const r=calc(k);for(let j=0;j<3;j++)v[j]+=r[j]});if(!it)return v;
+  const In=amps(it.par),multi=nPh(it.k)===3;let I=multi?Math.max(...v):v[0]+v[1]+v[2],raw=I;
+  if(!ks.length||it.cab){const own=In*rdfv;if(own>I){I=own;const p=phs(it);const add=p.length?p:L;const share=p.length?own:own/3;
+   for(let j=0;j<3;j++)v[j]=Math.max(v[j],add.includes(L[j])?share:0)}}
+  raw=I;if(In)I=Math.min(I,In);
+  if(ks.length&&inA&&feedD.includes(TYPES[it.k].d))I=Math.min(I,inA);
+  if(raw>0&&I<raw)for(let j=0;j<3;j++)v[j]*=I/raw;
+  cur.set(id,I);if(ks.length&&In&&['main','rcd','rcbo','mcb','fuse'].includes(TYPES[it.k].d)&&I>0.8*In+1e-9)over.push({it,I,In,pct:I/In*100});
+  return v};
  calc(tr.root);
- const rows=st.items.filter(i=>!['bar','blank','comb'].includes(TYPES[i.k].d)).map(it=>{const v=parseFloat(String(it.pv??'').replace(',','.'));const pn=isNaN(v)?(PV[it.k]??1):v;const In=amps(it.par),I=cur.has(it.id)?cur.get(it.id):In;const f=In?Math.min(1,I/In):1;return{it,pn,f,p:pn*f*f}});
+ const rows=st.items.filter(i=>!['bar','blank','comb'].includes(TYPES[i.k].d)).map(it=>{const pn=pnOf(it),pc=coilOf(it),In=amps(it.par),I=loose.has(it.id)?0:cur.has(it.id)?cur.get(it.id):In;const f=In?Math.min(1,I/In):1;return{it,pn,pc,f,I,p:pn*f*f+pc}});
  const pd=rows.reduce((s2,r)=>s2+r.p,0),pc=parseFloat(String(d.pcond??'').replace(',','.'))||0,cond=pd*pc/100,ptot=pd+cond,pv=parseFloat(String(d.pe||'').replace(',','.')),pe=isNaN(pv)?null:pv;
- return{n,rdfv,pd,pc,cond,ptot,pe,ok:pe===null?null:ptot<=pe,rows}}
+ const okP=pe===null?null:ptot<=pe,ok=okP===null?null:okP&&!over.length,en=enclOf(d);
+ return{n,rdfv,pd,pc,cond,ptot,pe,okP,ok,over,inA,rows,dT:d.dT||'35',amb:35,pesrc:en&&(String(en.pe)===String(d.pe)||String(en.pe20)===String(d.pe))?'katalog výrobce skříně ('+en.code+', ΔT '+(String(en.pe20)===String(d.pe)?'20':'35')+' K)':'zadáno ručně'}}
 function heatHTML(){const h=heat();if(!h)return'';
  return `<h3>Oteplení – ČSN EN 61439-1 čl. 10.10.4.2</h3><div class="stat"><div><b>${h.ptot.toFixed(1)} W</b><br>Ptot</div><div><b>${h.pe!==null?esc(h.pe)+' W':'–'}</b><br>Pe skříně</div><div><b>${h.rdfv}</b><br>RDF (${h.n} vývodů)</div></div>`+
- (h.pe===null?'<p class="muted">Doplň v záložce Projekt max. ztrátový výkon skříně Pe z katalogu výrobce. Program pak oteplení vyhodnotí a ověření doplní do prohlášení o shodě.</p>':`<p style="color:${h.ok?'var(--ok)':'var(--warn)'};font-weight:600">${h.ok?'Vyhovuje':'Nevyhovuje'} – Ptot ${h.ptot.toFixed(1)} W ${h.ok?'≤':'>'} Pe ${esc(h.pe)} W</p>`)+
- `<table><thead><tr><th>Ozn.</th><th>Pn [W]</th><th>Zatížení</th><th>Pv [W]</th></tr></thead><tbody>${h.rows.map(r=>`<tr><td>${esc(r.it.label)}</td><td>${r.pn}</td><td>${Math.round(r.f*100)} %</td><td>${r.p.toFixed(2)}</td></tr>`).join('')}<tr><td>vodiče</td><td></td><td>+${h.pc} %</td><td>${h.cond.toFixed(2)}</td></tr></tbody></table><p class="muted">Pv = Pn × (Ib/In)², vývody zatížené In × RDF podle ČSN EN 61439-3. Výchozí ztrátové výkony Pn jsou orientační – u přístroje je uprav ve Vlastnostech podle katalogu výrobce.</p>${h.pe!==null?'<div class="row"><button class="btn" data-a="heat">Výpočet oteplení PDF</button></div>':''}`}
+ (h.pe===null?'<p class="muted">Doplň v záložce Projekt max. ztrátový výkon skříně Pe z katalogu výrobce. Program pak oteplení vyhodnotí a ověření doplní do prohlášení o shodě.</p>':`<p style="color:${h.ok?'var(--ok)':'var(--warn)'};font-weight:600">${h.ok?'Vyhovuje':'Nevyhovuje'} – Ptot ${h.ptot.toFixed(1)} W ${h.okP?'≤':'>'} Pe ${esc(h.pe)} W${h.over.length?' · podmínka 80 % In nesplněna':''}</p><p class="muted">ΔT ${esc(h.dT)} K · okolí ${h.amb} °C · Pe: ${esc(h.pesrc)}${h.inA?' · InA '+h.inA+' A':''}</p>`)+(h.over.length?`<ul class="wl chk">${h.over.map(o=>`<li class="w1">⚠ ${esc(lab(o.it))}: ${o.I.toFixed(1)} A = ${Math.round(o.pct)} % In > 80 % (čl. 10.10.4.2.1)</li>`).join('')}</ul>`:'')+
+ `<table><thead><tr><th>Ozn.</th><th>Pn [W]</th><th>Zatížení</th><th>Pv [W]</th></tr></thead><tbody>${h.rows.map(r=>`<tr><td>${esc(r.it.label)}</td><td>${r.pn}${r.pc?' + cívka '+r.pc:''}</td><td>${Math.round(r.f*100)} %</td><td>${r.p.toFixed(2)}</td></tr>`).join('')}<tr><td>vodiče</td><td></td><td>+${h.pc} %</td><td>${h.cond.toFixed(2)}</td></tr></tbody></table><p class="muted">Pv = Pn × (Ib/In)² (+ ztráta cívky stykačů a relé), vývody zatížené In × RDF podle ČSN EN 61439-3, 1P vývody sčítané po fázích, přívodní přístroje nejvýše min(In, InA). Výchozí ztrátové výkony Pn jsou orientační – u přístroje je uprav ve Vlastnostech podle katalogu výrobce.</p>${h.pe!==null?'<div class="row"><button class="btn" data-a="heat">Výpočet oteplení PDF</button></div>':''}`}
 function heatSVG(){const h=heat(),d=Object.assign(docDef(),st.doc||{}),f2=v=>v.toFixed(2).replace('.',',');let s=`<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="3508" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/>`,y=24;
  s+=TX(105,y,'OVĚŘENÍ OTEPLENÍ VÝPOČTEM',6,'font-weight="700" text-anchor="middle"');y+=6;s+=TX(105,y,'ČSN EN IEC 61439-1 ed. 3, čl. 10.10.4.2 · ČSN EN 61439-3 ed. 2',3,'text-anchor="middle" fill="#444"');y+=4;s+=`<path d="M20 ${y}H190" stroke="#222" stroke-width=".4"/>`;y+=8;
  const kv=(k,v)=>{s+=TX(22,y,k,3,'fill="#444"')+TX(84,y,v,3.1,'font-weight="600"');y+=4.8};
- kv('Rozvaděč',st.name);kv('Zakázka / objekt',[st.job,st.place].filter(Boolean).join(', '));kv('Výrobní číslo',d.vc);kv('Skříň',d.skrin);kv('Max. ztrátový výkon skříně Pe',h.pe+' W (údaj výrobce skříně)');kv('Počet vývodových obvodů',String(h.n));kv('Součinitel RDF (ČSN EN 61439-3)',String(h.rdfv).replace('.',','));
+ kv('Rozvaděč',st.name);kv('Zakázka / objekt',[st.job,st.place].filter(Boolean).join(', '));kv('Výrobní číslo',d.vc);kv('Skříň',d.skrin);kv('Max. ztrátový výkon skříně Pe',h.pe+' W – '+h.pesrc);kv('Dovolené oteplení vzduchu ΔT',h.dT+' K');kv('Uvažovaná okolní teplota',h.amb+' °C');kv('Jmen. proud rozvaděče / předjištění InA',h.inA?h.inA+' A':'neuvedeno');kv('Počet vývodových obvodů',String(h.n));kv('Součinitel RDF (ČSN EN 61439-3)',String(h.rdfv).replace('.',','));
  y+=3;s+=TX(22,y,'Ztrátové výkony přístrojů',3.4,'font-weight="700"');y+=5;
  const cx=[22,40,104,120,136,154,172];['Ozn.','Přístroj','In [A]','Ib [A]','Zatížení','Pn [W]','Pv [W]'].forEach((t,i)=>s+=TX(cx[i],y,t,2.7,'font-weight="700" fill="#555"'));y+=1.6;s+=`<path d="M22 ${y}H190" stroke="#222" stroke-width=".25"/>`;y+=4;
- const rs=h.rows,mx=rs.length>30?3.3:4.2,fs=rs.length>30?2.4:2.8;
- for(const r of rs){const In=amps(r.it.par);s+=TX(cx[0],y,cutT(r.it.label,8),fs,'font-weight="700"')+TX(cx[1],y,cutT(TYPES[r.it.k].n+' '+r.it.par,34),fs)+TX(cx[2],y,In?String(In):'–',fs)+TX(cx[3],y,In?f2(In*r.f):'–',fs)+TX(cx[4],y,Math.round(r.f*100)+' %',fs)+TX(cx[5],y,String(r.pn).replace('.',','),fs)+TX(cx[6],y,f2(r.p),fs);y+=mx}
- s+=`<path d="M22 ${y-2.6}H190" stroke="#222" stroke-width=".25"/>`;y+=2.5;
+ const rs=h.rows,wl=wrapT('x',100).length,mx=Math.max(2.6,Math.min(4.2,(252-y-54-h.over.length*4)/Math.max(1,rs.length))),fs=mx<3.6?Math.max(2.1,mx*.78):2.8;
+ for(const r of rs){const In=amps(r.it.par);s+=TX(cx[0],y,cutT(r.it.label,8),fs,'font-weight="700"')+TX(cx[1],y,cutT(TYPES[r.it.k].n+' '+r.it.par,34),fs)+TX(cx[2],y,In?String(In):'–',fs)+TX(cx[3],y,In?f2(In*r.f):'–',fs)+TX(cx[4],y,Math.round(r.f*100)+' %',fs)+TX(cx[5],y,String(r.pn).replace('.',',')+(r.pc?'+'+String(r.pc).replace('.',','):''),fs)+TX(cx[6],y,f2(r.p),fs);y+=mx}
+ s+=`<path d="M22 ${y-mx+1.4}H190" stroke="#222" stroke-width=".25"/>`;y+=2.5;
  kv('Součet ztrát přístrojů Pd',f2(h.pd)+' W');kv('Ztráty vodičů a spojů (+'+h.pc+' %)',f2(h.cond)+' W');kv('Celkový ztrátový výkon Ptot',f2(h.ptot)+' W');
- y+=2;s+=TX(22,y,`Vyhodnocení: Ptot = ${f2(h.ptot)} W ${h.ok?'≤':'>'} Pe = ${h.pe} W → ${h.ok?'VYHOVUJE':'NEVYHOVUJE'}`,3.6,`font-weight="700" fill="${h.ok?'#1b5e20':'#b3261e'}"`);y+=7;
- wrapT('Ztrátový výkon přístroje Pv = Pn × (Ib/In)². Vývodové obvody jsou zatíženy proudem In × RDF, přívodní přístroje součtem proudů vývodů, nejvýše svým In. Ke ztrátám přístrojů je připočten podíl ztrát vodičů a spojů. Ověření výpočtem podle čl. 10.10.4.2 platí pro rozvaděč s jedním oddílem a jmenovitým proudem do 630 A, je-li ztrátový výkon skříně Pe stanoven jejím výrobcem.',100).forEach(l=>{s+=TX(22,y,l,2.7,'fill="#444"');y+=4});
+ y+=2;s+=TX(22,y,`Podmínka čl. 10.10.4.2.1 – přívodní přístroje a chrániče zatíženy nejvýše 80 % In: ${h.over.length?'NESPLNĚNA':'splněna'}`,3,`font-weight="600" fill="${h.over.length?'#b3261e':'#1b5e20'}"`);y+=4.5;
+ h.over.forEach(o=>{s+=TX(26,y,`${o.it.label} ${o.it.par}: Ib = ${f2(o.I)} A = ${Math.round(o.pct)} % In`,2.8,'fill="#b3261e"');y+=4});
+ y+=1.5;s+=TX(22,y,`Vyhodnocení: Ptot = ${f2(h.ptot)} W ${h.okP?'≤':'>'} Pe = ${h.pe} W${h.over.length?', 80 % In nesplněno':''} → ${h.ok?'VYHOVUJE':'NEVYHOVUJE'}`,3.6,`font-weight="700" fill="${h.ok?'#1b5e20':'#b3261e'}"`);y+=7;
+ wrapT('Ztrátový výkon přístroje Pv = Pn × (Ib/In)². Vývodové obvody jsou zatíženy proudem In × RDF, jednofázové vývody se sčítají po fázích L1/L2/L3, přívodní přístroje nesou proud nejzatíženější fáze, nejvýše min(In, InA). Ztráta trvale buzených cívek stykačů a relé se připočítává i bez zátěže kontaktů. Ke ztrátám přístrojů je připočten podíl ztrát vodičů a spojů. Ověření výpočtem podle čl. 10.10.4.2 platí pro rozvaděč s jedním oddílem a jmenovitým proudem do 630 A, je-li ztrátový výkon skříně Pe stanoven jejím výrobcem pro uvedené ΔT a přístroje nejsou zatíženy nad 80 % svého In.',100).forEach(l=>{s+=TX(22,y,l,2.7,'fill="#444"');y+=4});
  s+=TX(22,262,'Vypracoval:',3,'fill="#444"')+TX(50,262,`${st.author}, ${st.firm}`,3.1,'font-weight="600"')+TX(22,269,'Datum:',3,'fill="#444"')+TX(50,269,d.dat||st.date,3.1,'font-weight="600"')+`<path d="M130 280H190" stroke="#222" stroke-width=".3"/>`+TX(160,284,'podpis',2.6,'text-anchor="middle" fill="#555"');
  return s+'</svg>'}
 const heatOk=()=>{const h=heat();return !!(h&&h.pe!==null)};
@@ -921,6 +952,7 @@ function normCheck(add){const tr=schemaTree();if(!tr)return;const par=new Map();
   const up=anc(id).find(a=>prot.includes(TYPES[a.k].d)&&amps(a.par));if(up&&In>amps(up.par))add(1,`${lab(it)} ${it.par} je větší než předřazený ${lab(up)} ${up.par}`)});
  st.items.filter(i=>TYPES[i.k].d==='rcd').forEach(it=>{const ks=tr.kids.get(it.id)||[],sum=ks.reduce((s2,k)=>s2+amps(byId(k).par),0),In=amps(it.par),load=sum*rdfOf(ks.length);
   const fA=amps(st.feed);if(In&&load>In&&!(fA&&fA<=In)&&!anc(it.id).some(a=>prot.includes(TYPES[a.k].d)&&amps(a.par)&&amps(a.par)<=In))add(0,`${lab(it)} ${it.par}: jističe za ním ${sum} A × RDF ${rdfOf(ks.length)} = ${Math.round(load)} A > In chrániče – ověř, že ho jistí předřazený jistič do ${In} A`)});
+ {const inA=inAOf();if(inA)st.items.filter(i=>prot.includes(TYPES[i.k].d)&&amps(i.par)&&!(tr.loose&&tr.loose.has(i.id))).forEach(it=>{if(amps(it.par)>=inA)add(1,`${lab(it)} ${it.par}: In ${amps(it.par)} A ≥ předjištění / InA ${inA} A – není zajištěna selektivita vůči předřazenému jištění`)})}
  if(!st.items.some(i=>TYPES[i.k].d==='main'))add(1,'Rozvaděč nemá hlavní vypínač');
  if(!st.items.some(i=>['spd','dcspd'].includes(TYPES[i.k].d)))add(0,'Bez přepěťové ochrany – posuď potřebu podle ČSN 33 2000-4-443')}
 const cutT=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
@@ -949,12 +981,18 @@ async function exportAll(){const sk=skipInfo();toast(sk.length?'Připravuji doku
 async function exportTags(){toast('Připravuji PDF…');try{const pages=[];for(const sv of tagsPages()){const cv=await rasterize(sv,3508,2480);const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));pages.push({jpg:new Uint8Array(await jb.arrayBuffer()),w:cv.width,h:cv.height})}
  await saveFile(slug(st.name)+'-popisky.pdf',new Blob([makePdf(pages)],{type:'application/pdf'}))}catch(e){toast('Export se nepodařil')}}
 function autoIn(){const m=st.items.find(i=>TYPES[i.k].d==='main');const a=m?amps(m.par):0;return a?a+' A':''}
+// pe = Pe při ΔT 35 K, pe20 = Pe při ΔT 20 K (okolí 35 °C, IEC 60890); code = typové označení pro rozpoznání v názvu skříně
 const ENCL=[
- {n:'ABB UK636 (řada UK600), 3 × 12 M, zapuštěná',ip:'IP30',inst:'vnitřní, zapuštěný',pe:'54'},
- {n:'Famatel ACQUA 3926-T, 26 M',ip:'IP65',inst:'nástěnný',pe:'52'},
- {n:'ETI ECT24PO, 24 M',ip:'IP40',inst:'vnitřní, nástěnný',pe:'30'}];
+ {n:'ABB UK636 (řada UK600), 3 × 12 M, zapuštěná',code:'UK636',ip:'IP30',inst:'vnitřní, zapuštěný',pe:'54'},
+ {n:'Famatel ACQUA 3926-T, 26 M',code:'3926',ip:'IP65',inst:'nástěnný',pe:'52'},
+ {n:'ETI ECT24PO, 24 M',code:'ECT24PO',ip:'IP40',inst:'vnitřní, nástěnný',pe:'30'},
+ {n:'Eaton xComfort KLV-24UPS-F / UPP-F, 2 × 12 M, zapuštěná',code:'KLV-24UP',ip:'IP30',inst:'vnitřní, zapuštěný',pe:'34',pe20:'16'},
+ {n:'Eaton xComfort KLV-36UPS-F / UPP-F, 3 × 12 M, zapuštěná',code:'KLV-36UP',ip:'IP30',inst:'vnitřní, zapuštěný',pe:'43',pe20:'20'},
+ {n:'Eaton xComfort KLV-48UPS-F / UPP-F, 4 × 12 M, zapuštěná',code:'KLV-48UP',ip:'IP30',inst:'vnitřní, zapuštěný',pe:'48',pe20:'24'}];
+function enclOf(d){const k=String(d.skrin||'');return ENCL.find(x=>x.n===k)||ENCL.find(x=>x.code&&k.includes(x.code))||null}
+const pePick=(x,dT)=>String(dT)==='20'?(x.pe20||''):x.pe;
 function docFields(){const D=Object.assign(docDef(),st.doc||{}),Fd=(f,l,ph='')=>`<label for="d-${f}">${l}</label><input id="d-${f}" data-d="${f}" value="${esc(D[f])}" placeholder="${esc(ph)}">`;
- return `<h3>Prohlášení o shodě a výrobní štítek</h3><div class="g2"><div>${Fd('cis','Číslo prohlášení','PS-'+(st.dwg||'1')+'/'+D.rok)}</div><div>${Fd('vc','Výrobní číslo')}</div><div>${Fd('rok','Rok výroby')}</div><div>${Fd('In','Jmenovitý proud InA',autoIn())}</div><div>${Fd('Icc','Podmíněný zkrat. proud Icc')}</div><div>${Fd('ip','Krytí')}</div><div>${Fd('tr','Třída ochrany')}</div><div>${Fd('sit','Soustava')}</div></div>${Fd('typ','Typ rozvaděče')}<label for="d-encl">Skříň z databáze (vyplní typ, krytí a Pe)</label><select id="d-encl"><option value="">vybrat…</option>${ENCL.map((e,i)=>`<option value="${i}"${D.skrin===e.n?' selected':''}>${esc(e.n)} · ${e.ip} · Pe ${e.pe} W</option>`).join('')}</select>${Fd('skrin','Skříň (výrobce, typ)')}${Fd('inst','Způsob instalace')}${Fd('ku','Protokol o kusovém ověření č.')}<div class="g2"><div>${Fd('pe','Max. ztrát. výkon skříně Pe [W]')}</div><div>${Fd('pcond','Ztráty vodičů [%]')}</div><div>${Fd('mod','Šířka modulu [mm]')}</div></div><div class="g2"><div>${Fd('ico','IČO výrobce')}</div><div>${Fd('fce','Funkce podepisujícího')}</div></div>${Fd('adr','Adresa výrobce')}<div class="g2"><div>${Fd('misto','Místo vydání')}</div><div>${Fd('dat','Datum vydání',st.date)}</div></div><div class="row"><button class="btn pri" data-a="decl">Prohlášení o shodě PDF</button><button class="btn" data-a="label">Štítek PDF</button><button class="btn" data-a="heat">Oteplení PDF</button><button class="btn" data-a="tags">Popisky přístrojů PDF</button></div>`}
+ return `<h3>Prohlášení o shodě a výrobní štítek</h3><div class="g2"><div>${Fd('cis','Číslo prohlášení','PS-'+(st.dwg||'1')+'/'+D.rok)}</div><div>${Fd('vc','Výrobní číslo')}</div><div>${Fd('rok','Rok výroby')}</div><div>${Fd('In','Jmenovitý proud InA',autoIn())}</div><div>${Fd('Icc','Podmíněný zkrat. proud Icc')}</div><div>${Fd('ip','Krytí')}</div><div>${Fd('tr','Třída ochrany')}</div><div>${Fd('sit','Soustava')}</div></div>${Fd('typ','Typ rozvaděče')}<label for="d-encl">Skříň z databáze (vyplní typ, krytí a Pe)</label><select id="d-encl"><option value="">vybrat…</option>${ENCL.map((e,i)=>`<option value="${i}"${enclOf(D)===e?' selected':''}>${esc(e.n)} · ${e.ip} · Pe ${e.pe} W / 35 K${e.pe20?' · '+e.pe20+' W / 20 K':''}</option>`).join('')}</select>${Fd('skrin','Skříň (výrobce, typ)')}${Fd('inst','Způsob instalace')}${Fd('ku','Protokol o kusovém ověření č.')}<div class="g2"><div><label for="d-dT">Dovolené oteplení ΔT (okolí 35 °C)</label><select id="d-dT">${['35','20'].map(v=>`<option value="${v}"${String(D.dT||'35')===v?' selected':''}>${v} K</option>`).join('')}</select></div><div>${Fd('pe','Max. ztrát. výkon skříně Pe [W]')}</div><div>${Fd('pcond','Ztráty vodičů [%]')}</div><div>${Fd('mod','Šířka modulu [mm]')}</div></div><div class="g2"><div>${Fd('ico','IČO výrobce')}</div><div>${Fd('fce','Funkce podepisujícího')}</div></div>${Fd('adr','Adresa výrobce')}<div class="g2"><div>${Fd('misto','Místo vydání')}</div><div>${Fd('dat','Datum vydání',st.date)}</div></div><div class="row"><button class="btn pri" data-a="decl">Prohlášení o shodě PDF</button><button class="btn" data-a="label">Štítek PDF</button><button class="btn" data-a="heat">Oteplení PDF</button><button class="btn" data-a="tags">Popisky přístrojů PDF</button></div>`}
 const wrapT=(t,n)=>{const w=String(t||'').split(' '),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){if(l)out.push(l);l=x}else l=(l+' '+x).trim()}if(l)out.push(l);return out};
 const TX=(x,y,t,fs,o='')=>`<text x="${x}" y="${y}" font-size="${fs}" font-family="Arial,Helvetica,sans-serif" ${o}>${esc(t)}</text>`;
 function declSVG(){const d=Object.assign(docDef(),st.doc||{}),cis=d.cis||('PS-'+(st.dwg||'1')+'/'+d.rok),inA=d.In||autoIn();
@@ -970,7 +1008,7 @@ function declSVG(){const d=Object.assign(docDef(),st.doc||{}),cis=d.cis||('PS-'+
  sec('5.','Shoda s harmonizačními právními předpisy Unie');para('Výše popsaný předmět prohlášení je ve shodě s příslušnými harmonizačními právními předpisy Unie:');
  ['směrnice 2014/35/EU – elektrická zařízení nízkého napětí (NV č. 118/2016 Sb.)','směrnice 2014/30/EU – elektromagnetická kompatibilita (NV č. 117/2016 Sb.)','směrnice 2011/65/EU – omezení používání nebezpečných látek (NV č. 481/2012 Sb.)'].forEach(t=>para('• '+t,28,84));
  sec('6.','Harmonizované normy');['ČSN EN IEC 61439-1 ed. 3 – Rozváděče nízkého napětí – Část 1: Všeobecná ustanovení','ČSN EN 61439-3 ed. 2 – Rozváděče nízkého napětí – Část 3: Rozvodnice určené k provozování laiky (DBO)'].forEach(t=>para('• '+t,28,84));
- sec('7.','Doplňující informace – technické údaje');kv('Jmenovité napětí Un','230/400 V AC');kv('Jmenovitý kmitočet fn','50 Hz');kv('Jmenovitý proud rozvaděče InA',inA);kv('Jmen. podmíněný zkratový proud Icc',d.Icc);kv('Stupeň krytí',d.ip);kv('Třída ochrany',d.tr);kv('Soustava',d.sit);kv('Skříň',d.skrin);kv('Způsob instalace',d.inst);kv('Ověření oteplení',(()=>{const h=heat();return h&&h.ok?`výpočtem dle čl. 10.10.4.2 – Ptot ${h.ptot.toFixed(1)} W ≤ Pe ${h.pe} W`:''})());kv('Kusové ověření (čl. 11)',!kzMissing().length?`protokol č. ${kzNum()} ze dne ${kzD().dat}`:(d.ku?'protokol č. '+d.ku:''));
+ sec('7.','Doplňující informace – technické údaje');kv('Jmenovité napětí Un','230/400 V AC');kv('Jmenovitý kmitočet fn','50 Hz');kv('Jmenovitý proud rozvaděče InA',inA);kv('Jmen. podmíněný zkratový proud Icc',d.Icc);kv('Stupeň krytí',d.ip);kv('Třída ochrany',d.tr);kv('Soustava',d.sit);kv('Skříň',d.skrin);kv('Způsob instalace',d.inst);kv('Ověření oteplení',(()=>{const h=heat();return h&&h.ok?`výpočtem dle čl. 10.10.4.2 – Ptot ${h.ptot.toFixed(1)} W ≤ Pe ${h.pe} W (ΔT ${h.dT} K, okolí ${h.amb} °C)`:''})());kv('Kusové ověření (čl. 11)',!kzMissing().length?`protokol č. ${kzNum()} ze dne ${kzD().dat}`:(d.ku?'protokol č. '+d.ku:''));
  s+=TX(20,252,'Místo a datum vydání:',3,'fill="#444"')+TX(70,252,`${d.misto}, ${d.dat||st.date}`,3.1,'font-weight="600"')+TX(20,259,'Jméno a funkce:',3,'fill="#444"')+TX(70,259,`${st.author}, ${d.fce}`,3.1,'font-weight="600"')+`<path d="M120 276H190" stroke="#222" stroke-width=".3"/>`+TX(155,280,'podpis a razítko',2.6,'text-anchor="middle" fill="#555"');
  return s+'</svg>'}
 function ceMark(x,y,h){const R=h/2,r=R*.7,half=cx=>`<path d="M${cx} ${y-R}A${R} ${R} 0 0 0 ${cx} ${y+R}L${cx} ${y+r}A${r} ${r} 0 0 1 ${cx} ${y-r}Z" fill="#000"/>`,c1=x+R,c2=c1+R*1.55;
