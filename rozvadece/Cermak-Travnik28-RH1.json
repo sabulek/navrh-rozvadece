@@ -8,18 +8,18 @@
  "author": "Michal Sabol",
  "date": "2. 12. 2026",
  "dwg": "E-01",
- "rows": 6,
+ "rows": 5,
  "cols": 12,
  "brand": "eaton",
  "items": [
   {
    "id": "i30",
-   "k": "pebark",
+   "k": "pebar",
    "r": 0,
    "c": 0,
    "label": "XPE",
-   "par": "15× 25 mm², 100 A",
-   "circ": "Ochranná svorkovnice PE (Eleman, v krytu)",
+   "par": "7× 16 mm²",
+   "circ": "Ochranná svorkovnice PE",
    "cab": "",
    "pv": "0"
   },
@@ -345,8 +345,8 @@
   {
    "id": "i31",
    "k": "nbar",
-   "r": 5,
-   "c": 0,
+   "r": 0,
+   "c": 5,
    "label": "XN",
    "par": "7× 16 mm²",
    "circ": "Nulová svorkovnice N",
