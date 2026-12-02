@@ -337,7 +337,9 @@ function combPins(cb){const out=[];for(const it of st.items){if(it.r!==cb.r||it.
 function combSVG(cb,ui){const x=X0+cb.c*M,y=rowY(cb.r),wp=cb.w*M;let s=`<g data-comb="${cb.id}" style="cursor:pointer"><rect x="${x+1}" y="${cb.b?y+DH-18:y-3}" width="${wp-2}" height="21" rx="2.5" fill="#f2f2ee" fill-opacity=".94" stroke="${ui&&sel===cb.id?'#1f5fd1':'#8f959b'}" stroke-width="${ui&&sel===cb.id?2:.8}"/>`;
  combPins(cb).forEach((p,k)=>{const q=tpos(p.it,p.key);s+=`<circle cx="${q.x}" cy="${q.y}" r="3" fill="#c79735" stroke="#7c6a3c" stroke-width=".6"/>`+txt(q.x,cb.b?y+DH-12.6:y+3.5,['L1','L2','L3'][k%3],4.6,'font-weight="700" fill="#444"')});
  return s+txt(x+wp-14,cb.b?y+DH+1.2:y+16.3,'HF-3P 63A',4,'fill="#666"')+'</g>'}
-function wpath(w,i){const a=byId(w.a.id),b=byId(w.b.id);if(!a||!b)return null;const p=tpos(a,w.a.t),q=tpos(b,w.b.t);const o=((i*7)%11-5)*2.4;
+const wOff=(w,i)=>typeof w.o==='number'?w.o:((i*7)%11-5)*2.4;
+function wGeo(w,i){const a=byId(w.a.id),b=byId(w.b.id);if(!a||!b)return null;const p=tpos(a,w.a.t),q=tpos(b,w.b.t),o=wOff(w,i);return p.d===q.d?{p,q,o,hx:(p.x+q.x)/2,hy:ductY(p.d)+o,d:p.d}:{p,q,o,hx:(p.x+26+o*.8)/2,hy:ductY(p.d)+o,d:p.d}}
+function wpath(w,i){const a=byId(w.a.id),b=byId(w.b.id);if(!a||!b)return null;const p=tpos(a,w.a.t),q=tpos(b,w.b.t);const o=wOff(w,i);
  if(p.d===q.d){const Y=ductY(p.d)+o;return `M${p.x} ${p.y}V${Y}H${q.x}V${q.y}`}
  const X=26+o*.8;return `M${p.x} ${p.y}V${ductY(p.d)+o}H${X}V${ductY(q.d)+o}H${q.x}V${q.y}`}
 function wireSVG(w,i,ui){const d=wpath(w,i);if(!d)return'';const s=SW[w.cs]||2.8,c=(COLORS[w.col]||COLORS.L1).c;let o='';
@@ -362,6 +364,9 @@ function cabSVG(ui){
  for(const it of st.items){if(!it.label)continue;const x=X0+it.c*M,y=rowY(it.r),wp=TYPES[it.k].w*M;s+=`<path d="M${x} ${y+DH+4}v13" stroke="#c9ccc6" stroke-width=".5"/>`+txt(x+wp/2,y+DH+14,fit(it.label,wp,6.6),6.6,'font-weight="700" fill="#1d2125"')}
  if(ui&&wireMode)for(const it of st.items){const T=TYPES[it.k];for(const [p,n] of [['t',T.t],['b',T.b]])for(let i=0;i<n;i++){const key=p+i,q=tpos(it,key),id=it.id+':'+key,on=pend===id;
   s+=`<circle cx="${q.x}" cy="${q.y}" r="${on?7:6}" data-term="${id}" fill="${on?'#1f5fd1':'#1f5fd122'}" stroke="#1f5fd1" stroke-width="${on?2:1.1}" style="cursor:crosshair"/>`}}
+ if(ui&&selW&&!wireMode){const i=st.wires.findIndex(w=>w.id===selW),w=st.wires[i],g=w&&wGeo(w,i);if(g){
+  s+=`<g class="wh"><rect x="${g.hx-9}" y="${g.hy-5}" width="18" height="10" rx="5" data-wlane="1" fill="#fff" stroke="#1f5fd1" stroke-width="2" style="cursor:ns-resize;touch-action:none"/><path d="M${g.hx-4} ${g.hy-1.5}h8M${g.hx-4} ${g.hy+1.5}h8" stroke="#1f5fd1" stroke-width="1.2" pointer-events="none"/>`;
+  [['a',g.p],['b',g.q]].forEach(([k,q])=>{s+=`<circle cx="${q.x}" cy="${q.y}" r="7" data-wend="${k}" fill="#fff" stroke="#1f5fd1" stroke-width="2.4" style="cursor:grab;touch-action:none"/><circle cx="${q.x}" cy="${q.y}" r="2.5" fill="#1f5fd1" pointer-events="none"/>`});s+='</g>'}}
  if(ui)s+='<g id="ghost" pointer-events="none"></g>';
  return s}
 
@@ -374,6 +379,7 @@ function renderHint(){const h=$('hint');let s='';
  else if(wireMode)s=`<span><i style="display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;background:${COLORS[curCol].c}"></i> ${esc(COLORS[curCol].n)} ${csT(curCs)} mm² – ${pend?'klepni na druhou svorku':'klepni na první svorku'}</span><button class="btn pri" data-a="wdone">Hotovo</button>`;
  else if(sel&&(st.combs||[]).some(b=>b.id===sel))s=`<span>Hřebenová lišta ${(st.combs.find(b=>b.id===sel)||{}).b?'dole':'nahoře'}</span><button class="btn" data-a="flipc">Přesunout ${(st.combs.find(b=>b.id===sel)||{}).b?'nahoru':'dolů'}</button><button class="btn del" data-a="delsel">Smazat</button>`;
  else if(sel)s=`<span>Vybraný přístroj můžeš přetáhnout jinam.</span><button class="btn del" data-a="delsel">Smazat</button>`;
+ else if(selW)s=`<span>Kolečko na konci vodiče přetáhni na jinou svorku, prostředním úchytem posuneš vodič v liště.</span><button class="btn" data-a="wlaneReset">Výchozí vedení</button><button class="btn del" data-a="delsel">Smazat</button>`;
  h.innerHTML=s;$('bWire').classList.toggle('on',wireMode);$('bUndo').disabled=!hist.length;$('pname').textContent=st.name}
 const TABS=[['lib','Přístroje'],['props','Vlastnosti'],['wires','Vodiče'],['bom','Rozpiska'],['proj','Projekt'],['kz','Kusovka'],['lib2','Knihovna']];
 function renderTabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('')}
@@ -479,6 +485,21 @@ function placeAt(p){if(placeK==='comb'){let c=p.c,start=null,end=null;const at=c
   mut(()=>{st.combs=st.combs||[];st.combs.push(Object.assign({id:nid('cb'),r:p.r,c:start,w:end-start},combBot?{b:true}:{}))});return}
  const T=TYPES[placeK];if(!free(p.r,p.c,T.w)){toast('Tady není místo – vyber volnou pozici');return}
  mut(()=>{st.items.push({id:nid('i'),k:placeK,r:p.r,c:p.c,label:nextLabel(T.pre),par:T.par,circ:''})})}
+let wdrag=null;
+function nearTerm(pt,skip){let best=null,bd=14;for(const it of st.items){const T=TYPES[it.k];for(const [p,n] of [['t',T.t],['b',T.b]])for(let i=0;i<n;i++){const key=p+i;if(skip&&skip.id===it.id&&skip.t===key)continue;const q=tpos(it,key),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best={id:it.id,t:key,x:q.x,y:q.y}}}}return best}
+cab.addEventListener('pointerdown',e=>{if(view==='sch'||wireMode||placeK||!selW)return;const h=e.target.closest('[data-wend],[data-wlane]');if(!h)return;const i=st.wires.findIndex(w=>w.id===selW);if(i<0)return;
+ e.preventDefault();e.stopPropagation();wdrag={i,w:st.wires[i],end:h.dataset.wend||null,lane:!!h.dataset.wlane,p0:toSvg(e),moved:false,snap:JSON.stringify(st)};try{cab.setPointerCapture(e.pointerId)}catch(err){}},true);
+cab.addEventListener('pointermove',e=>{if(!wdrag)return;const pt=toSvg(e);wdrag.moved=true;const w=wdrag.w,g=document.getElementById('ghost');
+ if(wdrag.lane){const geo=wGeo(w,wdrag.i);if(!geo)return;w.o=Math.round(Math.max(-15,Math.min(15,pt.y-ductY(geo.d)))*2)/2;renderCab();return}
+ const fix=wdrag.end==='a'?w.b:w.a,fi=byId(fix.id);if(!fi||!g)return;const fp=tpos(fi,fix.t),t=nearTerm(pt,fix);
+ g.innerHTML=`<path d="M${fp.x} ${fp.y}L${pt.x} ${pt.y}" stroke="${(COLORS[w.col]||COLORS.L1).c}" stroke-width="3" stroke-dasharray="6 4"/>`+(t?`<circle cx="${t.x}" cy="${t.y}" r="8" fill="#2e7d3233" stroke="#2e7d32" stroke-width="2.4"/>`:'')},true);
+cab.addEventListener('pointerup',e=>{if(!wdrag)return;const d=wdrag;wdrag=null;justDragged=true;setTimeout(()=>justDragged=false,350);if(!d.moved){renderCab();return}
+ if(d.lane){const o=d.w.o;st=JSON.parse(d.snap);const w=st.wires[d.i];mut(()=>{w.o=o});return}
+ const w=d.w,fix=d.end==='a'?w.b:w.a,t=nearTerm(toSvg(e),fix);
+ if(!t){toast('Pusť konec vodiče na svorku');renderCab();return}
+ const cur=d.end==='a'?w.a:w.b;if(t.id===cur.id&&t.t===cur.t){renderCab();return}
+ if(st.wires.some(x=>x!==w&&((x.a.id===fix.id&&x.a.t===fix.t&&x.b.id===t.id&&x.b.t===t.t)||(x.b.id===fix.id&&x.b.t===fix.t&&x.a.id===t.id&&x.a.t===t.t)))){toast('Tento vodič už existuje');renderCab();return}
+ mut(()=>{const nw=st.wires[d.i];nw[d.end]={id:t.id,t:t.t};delete nw.o});toast('Vodič přepojen')},true);
 cab.addEventListener('pointerdown',e=>{if(view==='sch'||wireMode||placeK)return;const el=e.target.closest('[data-item]');if(!el||el.dataset.item!==sel)return;drag={it:byId(sel),el,p0:toSvg(e),moved:false,pid:e.pointerId}});
 cab.addEventListener('pointermove',e=>{if(view==='sch')return;const pt=toSvg(e);
  if(placeK&&e.pointerType==='mouse'){const p=posAt(pt,TYPES[placeK].w);ghost(placeK,p,free(p.r,p.c,TYPES[placeK].w));return}
@@ -518,6 +539,7 @@ function act(a){const it=sel&&byId(sel);
  case 'tags':exportTags();break;
  case 'all':exportAll();break;
  case 'meterDef':mut(()=>{st.kz=Object.assign(st.kz||{},METER0,fixK(meterDef()))});toast('Načten výchozí měřicí přístroj');break;
+ case 'wlaneReset':{const w=st.wires.find(x=>x.id===selW);if(w&&typeof w.o==='number')mut(()=>{delete w.o});break}
  case 'libSave':libSave(false);break;case 'libNew':libSave(true);break;
  case 'ghRefresh':ghLoad();break;case 'ghForce':ghPush(true);break;case 'ghTake':ghOpen(gh.conflict&&gh.conflict.path);break;
  case 'ghTokSave':{const v=(document.getElementById('ghTok')||{}).value||'';ghSetTok(v.trim());break}case 'ghTokDel':ghSetTok('');break;
