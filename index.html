@@ -629,13 +629,21 @@ function schemaSheetSVG(full){
   walk(tr.root,0);
   const N=Math.max(1,cols.length),cw=Math.min(16,(287-X0s)/N),cx=i=>X0s+cw*(i+.5),S=Math.min(20,52/(maxD+1)),ny=d=>26+d*S;
   const sym=(it,x,y)=>{const TT2=TYPES[it.k],d=TT2.d,n=TT2.t;
-   const sw=(cross,circ)=>L(x,y,x,y+3.5)+L(x,y+8.5,x-3,y+3.9)+L(x,y+8.5,x,y+12)+(cross?L(x-.9,y+2.6,x+.9,y+4.4)+L(x+.9,y+2.6,x-.9,y+4.4):'')+(circ?`<circle cx="${x}" cy="${y+3.5}" r=".7" fill="#fff" stroke="#111" stroke-width=".3"/>`:'');
-   const poles=k=>{let p='';for(let i=0;i<k;i++){const yy=y+9.4+i*.7;p+=L(x-1,yy+.5,x+1,yy-.5,.25)}return p};
-   const ring=`<ellipse cx="${x}" cy="${y+1.6}" rx="2" ry=".9" fill="none" stroke="#111" stroke-width=".3"/>`+T(x+2.4,y+1.4,'IΔn',1.6);
-   if(d==='mcb')return sw(true)+poles(n);
-   if(d==='main')return sw(false,true)+poles(n);
-   if(d==='rcd')return sw(false,true)+ring+poles(n);
-   if(d==='rcbo')return sw(true)+ring+poles(2);
+   // značky dle ČSN EN 60617-7: × funkce vypínače (S00219), ◠ funkce stykače (S00218), ─ odpojovač (S00220), ─+◠ odpínač (S00221), □ samočinné vybavení (S00222)
+   const fc=y+3.5,blade=L(x,y,x,fc)+L(x,y+8.5,x-3,fc+.4)+L(x,y+8.5,x,y+12);
+   const q={cross:L(x-.9,fc-.9,x+.9,fc+.9)+L(x+.9,fc-.9,x-.9,fc+.9),
+    arc:(yy=fc)=>`<path d="M${x-.85} ${yy}A.85 .85 0 0 1 ${x+.85} ${yy}" fill="none" stroke="#111" stroke-width=".3"/>`,
+    bar:(yy=fc)=>L(x-1,yy,x+1,yy)};
+   const odp=()=>q.bar()+q.arc(fc-.05);
+   const poles=(k,top)=>{let p='';for(let i=0;i<k;i++){const yy=top?y+.7+i*.65:y+9.3+i*.65;p+=L(x-.9,yy+.45,x+.9,yy-.45,.25)}return p};
+   const link=(y1)=>`<path d="M${x-1.6} ${fc+2.6}H${x-4.6}V${y1}" fill="none" stroke="#111" stroke-width=".25" stroke-dasharray=".8 .6"/>`;
+   const rcdPart=()=>`<ellipse cx="${x}" cy="${y+10.4}" rx="2" ry=".8" fill="none" stroke="#111" stroke-width=".3"/>`+link(y+8.6)+`<rect x="${x-5.3}" y="${y+8.6}" width="1.4" height="1.4" fill="#fff" stroke="#111" stroke-width=".25"/><path d="M${x-3.9} ${y+9.3}H${x-2}" stroke="#111" stroke-width=".25" stroke-dasharray=".8 .6"/>`+T(x+2.4,y+11.2,'IΔn',1.6);
+   if(d==='mcb')return blade+q.cross+poles(n);
+   if(d==='main'||d==='dcsw')return blade+odp()+poles(n);
+   if(d==='rcd')return blade+odp()+rcdPart()+poles(n,true);
+   if(d==='rcbo')return blade+q.cross+rcdPart()+poles(2,true);
+   if(d==='km')return blade+q.arc()+poles(n)+link(y+7.2)+`<rect x="${x-6.4}" y="${y+7.2}" width="3.6" height="2.2" fill="#fff" stroke="#111" stroke-width=".3"/>`;
+   if(d==='fuse')return L(x,y,x,fc)+L(x,y+8.5,x,y+12)+q.bar()+q.arc(fc-.05)+`<g transform="rotate(${Math.atan2(3,4.6)*180/Math.PI} ${x} ${y+8.5})"><path d="M${x} ${y+8.5}V${fc+.2}" stroke="#111" stroke-width=".35"/><rect x="${x-.8}" y="${y+4.9}" width="1.6" height="3" fill="#fff" stroke="#111" stroke-width=".3"/></g>`+poles(n);
    if(d==='meter')return L(x,y,x,y+3)+`<rect x="${x-4}" y="${y+3}" width="8" height="6" fill="#fff" stroke="#111" stroke-width=".3"/>`+T(x,y+6.9,'kWh',2,'text-anchor="middle"')+L(x,y+9,x,y+12);
    if(d==='bell')return L(x,y,x,y+2.5)+`<circle cx="${x}" cy="${y+4.6}" r="2.1" fill="none" stroke="#111" stroke-width=".3"/><circle cx="${x}" cy="${y+7.6}" r="2.1" fill="none" stroke="#111" stroke-width=".3"/>`+L(x,y+9.7,x,y+12);
    return L(x,y,x,y+3)+`<rect x="${x-3}" y="${y+3}" width="6" height="6" fill="#fff" stroke="#111" stroke-width=".3"/>`+T(x,y+6.8,cut(TT2.pre||'',3),1.8,'text-anchor="middle"')+L(x,y+9,x,y+12)};
