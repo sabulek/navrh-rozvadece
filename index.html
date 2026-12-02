@@ -318,10 +318,10 @@ function ductH(y,x1,x2){return `<rect x="${x1}" y="${y-17}" width="${x2-x1}" hei
 function ductV(x,y1,y2){return `<rect x="${x-14}" y="${y1}" width="28" height="${y2-y1}" fill="#aeb3b8"/><path d="M${x-10} ${y1}V${y2}M${x+10} ${y1}V${y2}" stroke="#868c92" stroke-width="7" stroke-dasharray="4 4"/><rect x="${x-5}" y="${y1}" width="10" height="${y2-y1}" fill="#c6cace"/>`}
 function tpos(it,key){const T=TYPES[it.k],top=key[0]==='t',i=+key.slice(1),n=top?T.t:T.b,wp=T.w*M;
  return{x:X0+it.c*M+(i+.5)*wp/n,y:rowY(it.r)+(top?(T.d==='bar'?45:9):DH-9),d:top?it.r:it.r+1}}
-function combPins(cb){const out=[];for(const it of st.items){if(it.r!==cb.r||it.c<cb.c||it.c>=cb.c+cb.w)continue;const T=TYPES[it.k];if(['bar','blank','comb'].includes(T.d))continue;for(let i=0;i<T.t;i++){if(T.d==='rcd'&&i===T.t-1)continue;if(T.d==='rcbo'&&i===1)continue;out.push({it,i})}}return out}
-function combSVG(cb,ui){const x=X0+cb.c*M,y=rowY(cb.r),wp=cb.w*M;let s=`<g data-comb="${cb.id}" style="cursor:pointer"><rect x="${x+1}" y="${y-3}" width="${wp-2}" height="21" rx="2.5" fill="#f2f2ee" fill-opacity=".94" stroke="${ui&&sel===cb.id?'#1f5fd1':'#8f959b'}" stroke-width="${ui&&sel===cb.id?2:.8}"/>`;
- combPins(cb).forEach((p,k)=>{const q=tpos(p.it,'t'+p.i);s+=`<circle cx="${q.x}" cy="${q.y}" r="3" fill="#c79735" stroke="#7c6a3c" stroke-width=".6"/>`+txt(q.x,y+3.5,['L1','L2','L3'][k%3],4.6,'font-weight="700" fill="#444"')});
- return s+txt(x+wp-14,y+16.3,'HF-3P 63A',4,'fill="#666"')+'</g>'}
+function combPins(cb){const out=[];for(const it of st.items){if(it.r!==cb.r||it.c<cb.c||it.c>=cb.c+cb.w)continue;const T=TYPES[it.k];if(['bar','blank','comb'].includes(T.d))continue;if(cb.b&&['spd','dcspd','bell'].includes(T.d))continue;const n=cb.b?T.b:T.t;for(let i=0;i<n;i++){if(T.d==='rcd'&&i===n-1)continue;if(T.d==='rcbo'&&i===1)continue;out.push({it,i,key:(cb.b?'b':'t')+i})}}return out}
+function combSVG(cb,ui){const x=X0+cb.c*M,y=rowY(cb.r),wp=cb.w*M;let s=`<g data-comb="${cb.id}" style="cursor:pointer"><rect x="${x+1}" y="${cb.b?y+DH-18:y-3}" width="${wp-2}" height="21" rx="2.5" fill="#f2f2ee" fill-opacity=".94" stroke="${ui&&sel===cb.id?'#1f5fd1':'#8f959b'}" stroke-width="${ui&&sel===cb.id?2:.8}"/>`;
+ combPins(cb).forEach((p,k)=>{const q=tpos(p.it,p.key);s+=`<circle cx="${q.x}" cy="${q.y}" r="3" fill="#c79735" stroke="#7c6a3c" stroke-width=".6"/>`+txt(q.x,cb.b?y+DH-12.6:y+3.5,['L1','L2','L3'][k%3],4.6,'font-weight="700" fill="#444"')});
+ return s+txt(x+wp-14,cb.b?y+DH+1.2:y+16.3,'HF-3P 63A',4,'fill="#666"')+'</g>'}
 function wpath(w,i){const a=byId(w.a.id),b=byId(w.b.id);if(!a||!b)return null;const p=tpos(a,w.a.t),q=tpos(b,w.b.t);const o=((i*7)%11-5)*2.4;
  if(p.d===q.d){const Y=ductY(p.d)+o;return `M${p.x} ${p.y}V${Y}H${q.x}V${q.y}`}
  const X=26+o*.8;return `M${p.x} ${p.y}V${ductY(p.d)+o}H${X}V${ductY(q.d)+o}H${q.x}V${q.y}`}
@@ -355,8 +355,9 @@ const $=id=>document.getElementById(id),cab=$('cab'),stage=$('stage'),pane=$('pa
 function renderCab(){if(view==='sch'){const ww=Math.max(300,stage.clientWidth-36);cab.setAttribute('viewBox','0 0 297 210');cab.style.width=ww+'px';cab.style.height=(ww*210/297)+'px';cab.innerHTML=schemaSheetSVG(false);return}const w=W(),h=H();if(!zoom)zoom=fitZoom();cab.setAttribute('viewBox',`0 0 ${w} ${h}`);cab.style.width=w*zoom+'px';cab.style.height=h*zoom+'px';cab.innerHTML=cabSVG(true)}
 const fitZoom=()=>Math.max(.4,Math.min(3,(stage.clientWidth-36)/W(),(stage.clientHeight-90)/H()));
 function renderHint(){const h=$('hint');let s='';
- if(placeK)s=`<span>Vkládáš <b>${esc(TYPES[placeK].n)}</b> – klepni na lištu.</span><button class="btn" data-a="auto">Na volné místo</button><button class="btn pri" data-a="done">Hotovo</button>`;
+ if(placeK)s=`<span>Vkládáš <b>${esc(TYPES[placeK].n)}</b> – klepni na lištu${placeK==='comb'?' (do horní poloviny přístrojů = lišta nahoře, do spodní = dole)':''}.</span><button class="btn" data-a="auto">Na volné místo</button><button class="btn pri" data-a="done">Hotovo</button>`;
  else if(wireMode)s=`<span><i style="display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;background:${COLORS[curCol].c}"></i> ${esc(COLORS[curCol].n)} ${csT(curCs)} mm² – ${pend?'klepni na druhou svorku':'klepni na první svorku'}</span><button class="btn pri" data-a="wdone">Hotovo</button>`;
+ else if(sel&&(st.combs||[]).some(b=>b.id===sel))s=`<span>Hřebenová lišta ${(st.combs.find(b=>b.id===sel)||{}).b?'dole':'nahoře'}</span><button class="btn" data-a="flipc">Přesunout ${(st.combs.find(b=>b.id===sel)||{}).b?'nahoru':'dolů'}</button><button class="btn del" data-a="delsel">Smazat</button>`;
  else if(sel)s=`<span>Vybraný přístroj můžeš přetáhnout jinam.</span><button class="btn del" data-a="delsel">Smazat</button>`;
  h.innerHTML=s;$('bWire').classList.toggle('on',wireMode);$('bUndo').disabled=!hist.length;$('pname').textContent=st.name}
 const TABS=[['lib','Přístroje'],['props','Vlastnosti'],['wires','Vodiče'],['bom','Rozpiska'],['proj','Projekt'],['kz','Kusovka'],['lib2','Knihovna']];
@@ -418,7 +419,7 @@ function renderAll(){renderCab();renderHint();renderTabs();renderPane()}
 function amps(p){p=String(p||'');let m=p.match(/(\d+)\s*A\b/);if(m)return+m[1];m=p.match(/^[BCDKZ]\s*(\d+)/i);return m?+m[1]:0}
 function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.add(m);out.push({w,m})}};
  const conn=new Set();st.wires.forEach(w=>{conn.add(w.a.id+':'+w.a.t);conn.add(w.b.id+':'+w.b.t)});
- (st.combs||[]).forEach(cb=>combPins(cb).forEach(p=>conn.add(p.it.id+':t'+p.i)));
+ (st.combs||[]).forEach(cb=>combPins(cb).forEach(p=>conn.add(p.it.id+':'+p.key)));
  for(const w of st.wires)for(const [e] of [[w.a],[w.b]]){const it=byId(e.id);if(!it)continue;const T=TYPES[it.k];
   if(e.t[0]==='b'&&['mcb','main','rcbo','fuse'].includes(T.d)){const In=amps(it.par),mx=MAXA[w.cs];if(In&&mx&&In>mx)add(1,`${lab(it)} (${it.par}): vývod ${csT(w.cs)} mm² je na ${In} A slabý, orientačně max. ${mx} A`)}
   if(T.d==='bar'&&T.col==='pe'&&w.col!=='PE')add(1,`${lab(it)}: na svorkovnici PE je vodič ${COLORS[w.col].n}`);
@@ -432,10 +433,11 @@ function toSvg(e){const p=cab.createSVGPoint();p.x=e.clientX;p.y=e.clientY;retur
 function posAt(pt,w){const r=Math.max(0,Math.min(st.rows-1,Math.round((pt.y-TOP-DH/2)/ROWH)));const c=Math.max(0,Math.min(st.cols-w,Math.round((pt.x-X0)/M-w/2)));return{r,c}}
 function ghost(k,p,ok){const g=document.getElementById('ghost');if(!g)return;if(!p){g.innerHTML='';return}const wp=TYPES[k].w*M;
  g.innerHTML=`<g transform="translate(${X0+p.c*M},${rowY(p.r)})" opacity=".6">${drawType(k,TYPES[k].par,st.brand)}<rect x="-1" y="-2" width="${wp+2}" height="${DH+4}" rx="3" fill="none" stroke="${ok?'#2e7d32':'#c62828'}" stroke-width="2.5"/></g>`}
+let combBot=false;
 function placeAt(p){if(placeK==='comb'){let c=p.c,start=null,end=null;const at=cc=>st.items.find(i=>i.r===p.r&&cc>=i.c&&cc<i.c+TYPES[i.k].w&&!['bar','blank'].includes(TYPES[i.k].d));
   let it=at(c)||at(c+1)||at(c+2)||at(c+3);if(!it){toast('Lištu polož na řadu přístrojů');return}start=it.c;end=it.c+TYPES[it.k].w;while(at(end)){const n2=at(end);end=n2.c+TYPES[n2.k].w}
-  if((st.combs||[]).some(b=>b.r===p.r&&start<b.c+b.w&&b.c<end)){toast('Tady už lišta je');return}
-  mut(()=>{st.combs=st.combs||[];st.combs.push({id:nid('cb'),r:p.r,c:start,w:end-start})});return}
+  if((st.combs||[]).some(b=>b.r===p.r&&!!b.b===combBot&&start<b.c+b.w&&b.c<end)){toast('Tady už lišta je');return}
+  mut(()=>{st.combs=st.combs||[];st.combs.push(Object.assign({id:nid('cb'),r:p.r,c:start,w:end-start},combBot?{b:true}:{}))});return}
  const T=TYPES[placeK];if(!free(p.r,p.c,T.w)){toast('Tady není místo – vyber volnou pozici');return}
  mut(()=>{st.items.push({id:nid('i'),k:placeK,r:p.r,c:p.c,label:nextLabel(T.pre),par:T.par,circ:''})})}
 cab.addEventListener('pointerdown',e=>{if(view==='sch'||wireMode||placeK)return;const el=e.target.closest('[data-item]');if(!el||el.dataset.item!==sel)return;drag={it:byId(sel),el,p0:toSvg(e),moved:false,pid:e.pointerId}});
@@ -450,7 +452,7 @@ const endDrag=e=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)return;just
 cab.addEventListener('pointerup',endDrag);cab.addEventListener('pointercancel',()=>{drag=null;renderCab()});
 cab.addEventListener('pointerleave',()=>{if(placeK)ghost(placeK,null)});
 cab.addEventListener('click',e=>{if(view==='sch')return;if(justDragged){justDragged=false;return}
- if(placeK){placeAt(posAt(toSvg(e),TYPES[placeK].w));return}
+ if(placeK){const pt=toSvg(e),pp=posAt(pt,TYPES[placeK].w);combBot=pt.y>rowY(pp.r)+DH/2;placeAt(pp);return}
  const tEl=e.target.closest('[data-term]');
  if(wireMode){if(!tEl)return;const id=tEl.dataset.term;
   if(!pend){pend=id;renderCab();renderHint();return}
@@ -471,6 +473,7 @@ function act(a){const it=sel&&byId(sel);
  case 'wdone':wireMode=false;pend=null;renderAll();break;
  case 'wmode':toggleWire();break;
  case 'delsel':case 'delw':delSel();break;
+ case 'flipc':{const cb=(st.combs||[]).find(b=>b.id===sel);if(cb){if(st.combs.some(b=>b!==cb&&b.r===cb.r&&!!b.b!==!!cb.b&&cb.c<b.c+b.w&&b.c<cb.c+cb.w)){toast('Na druhé straně už lišta je');break}mut(()=>{if(cb.b)delete cb.b;else cb.b=true})}break}
  case 'mvL':case 'mvR':{if(!it)break;const c=it.c+(a==='mvL'?-1:1);if(free(it.r,c,TYPES[it.k].w,it.id))mut(()=>it.c=c);else toast('Na tu stranu už není místo');break}
  case 'dup':{if(!it)break;const T=TYPES[it.k];let p=free(it.r,it.c+T.w,T.w)?{r:it.r,c:it.c+T.w}:firstFree(T.w);if(!p){toast('Ve skříni už není místo');break}const id=nid('i');mut(()=>st.items.push({id,k:it.k,r:p.r,c:p.c,label:nextLabel(T.pre),par:it.par,circ:it.circ}));sel=id;renderAll();break}
  case 'tags':exportTags();break;
