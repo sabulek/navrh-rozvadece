@@ -24,6 +24,7 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
 
 - **Lokálně:** otevři `index.html` v prohlížeči.
 - **GitHub Pages:** v repozitáři otevři Settings → Pages, jako zdroj zvol větev `main` a složku `/` (root).
+- **Aplikace na iPhonu / iPadu:** po zapnutí GitHub Pages otevři `https://sabulek.github.io/navrh-rozvadece/` v Safari a dej **Sdílet → Přidat na plochu**. Program pak běží přes celou obrazovku s vlastní ikonou, funguje i bez signálu (`sw.js`) a PDF či JSON se ukládají přes systémové sdílení (Soubory, WhatsApp, e-mail). Knihovna rozvaděčů je v tomto režimu uložená v zařízení, přenáší se přes Uložit/Otevřít .json.
 - **claude.ai:** program běží i jako artefakt, kde má knihovnu v cloudu a ukládání souborů přes claude.ai.
 
 ## Formát projektu (JSON)
