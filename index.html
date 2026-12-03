@@ -61,6 +61,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2125;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.show{opacity:1}
 .ic{width:28px;height:28px}
+.top{background:#16191C;color:#F4F5F2;border-bottom:0;gap:10px;padding:10px 16px}.top .brand{margin-right:0}.top .brand small{color:#A9B0B6}
+.top .btn{background:#22272C;border-color:#3A4148;color:#F4F5F2}.top .btn.pri{background:var(--acc);border-color:transparent;color:#fff}.top .btn:disabled{opacity:.4}
+.crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-right:auto;min-width:0}.crumb .job{color:#A9B0B6;font-size:14px;max-width:26vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:4px}
+.crumb .chip{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid #3A4148;background:transparent;color:#F4F5F2;font:600 14px Barlow,sans-serif;cursor:pointer}.crumb .chip.on{background:var(--acc);border-color:var(--acc)}.crumb .chip.add{border-style:dashed;color:#A9B0B6}
+.tabs{gap:6px;padding:8px 12px}.tabs button{flex:0 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:20px}.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);border:0}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px 0}.kpi div{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.03em}
+.kpi b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif;color:var(--ink);letter-spacing:0;margin-top:2px}.kpi i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.kpi i s{display:block;height:6px;background:var(--acc)}.kpi span{display:block;margin-top:4px}
+.kpi .w b{color:#9A5B00}.kpi .bad b{color:var(--warn)}.card{border-radius:12px}.libq{margin:10px 0 2px}
+@media(max-width:860px){.kpi{display:none}}@media(max-width:600px){.crumb .job{display:none}}
 @media(max-width:860px){
  .app{height:auto;min-height:100dvh;grid-template-rows:auto auto auto}
  .tabs{position:sticky;top:0;z-index:5}
@@ -81,6 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 <div class="app">
  <header class="top">
   <div class="brand"><svg class="ic" viewBox="0 0 28 28"><rect x="5" y="1" width="18" height="26" rx="3" fill="#f4f5f5" stroke="#7a8189"/><rect x="10" y="9" width="8" height="10" rx="1.5" fill="#2a2e33"/><circle cx="14" cy="4.5" r="1.8" fill="#9aa0a6"/><circle cx="14" cy="23.5" r="1.8" fill="#9aa0a6"/></svg><div class="bt">Rozvaděč<small id="pname"></small></div></div>
+  <nav class="crumb" id="crumb" aria-label="Zakázka a její rozvaděče"></nav>
   <button class="btn" id="bNew" title="Nový rozvaděč">＋<span class="hide-s"> Nový</span></button>
   <button class="btn" id="bSave" title="Uložit do knihovny">Uložit</button>
   <button class="btn" id="bUndo" title="Zpět (Ctrl+Z)">↶<span class="hide-s"> Zpět</span></button>
@@ -91,6 +101,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
  <nav class="tabs" role="tablist" id="tabs"></nav>
  <div class="main">
   <section class="sw">
+   <div class="kpi" id="kpi"></div>
    <div class="stage" id="stage"><svg id="cab" xmlns="http://www.w3.org/2000/svg"></svg></div>
    <div class="hint" id="hint"></div>
    <div class="zoom"><button class="btn" id="zOut" aria-label="Oddálit">−</button><button class="btn" id="zFit">Celý</button><button class="btn" id="zIn" aria-label="Přiblížit">+</button></div>
@@ -427,7 +438,7 @@ const csSel=(cur,id)=>`<select id="${id}">${CS.map(v=>`<option value="${v}"${v==
 const tname=(it,t)=>{const T=TYPES[it.k],i=+t.slice(1);return T.d==='bar'?String(i+1):t[0]==='t'?String(2*i+1):String(2*i+2)};
 const wdesc=w=>{const a=byId(w.a.id),b=byId(w.b.id);return a&&b?`${lab(a)}:${tname(a,w.a.t)} → ${lab(b)}:${tname(b,w.b.t)}`:'?'};
 function renderPane(){let s='';
- if(tab==='lib'){s=`<label for="p-brand" style="margin-top:0">Výrobce přístrojů v rozvaděči</label>${brSel(st.brand||'noark','p-brand',false)}${st.items.some(i=>i.r>=0&&TYPES[i.k].d==='bar'&&i.k!=='nfi')?'<div class="row"><button class="btn pri" data-a="barsUp">Svorkovnice N/PE nahoru do skříně</button></div>':''}`+CATS.map(([n,ks])=>`<h3>${n}</h3><div class="lib">${ks.map(k=>`<button class="card${placeK===k?' on':''}" data-k="${k}">${mini(k)}<b>${esc(TYPES[k].n)}</b><i>${TYPES[k].w} mod.</i></button>`).join('')}</div>`).join('')}
+ if(tab==='lib'){s=`<label for="p-brand" style="margin-top:0">Výrobce přístrojů v rozvaděči</label>${brSel(st.brand||'noark','p-brand',false)}${st.items.some(i=>i.r>=0&&TYPES[i.k].d==='bar'&&i.k!=='nfi')?'<div class="row"><button class="btn pri" data-a="barsUp">Svorkovnice N/PE nahoru do skříně</button></div>':''}`+`<input id="libq" class="libq" placeholder="Hledat – jistič, chránič, B16…" value="${esc(libQ)}" aria-label="Hledat přístroj">`+CATS.map(([n,ks])=>[n,ks.filter(k=>!libQ||(TYPES[k].n+' '+TYPES[k].par).toLowerCase().includes(libQ.toLowerCase()))]).filter(x=>x[1].length).map(([n,ks])=>`<h3>${n}</h3><div class="lib">${ks.map(k=>`<button class="card${placeK===k?' on':''}" data-k="${k}">${mini(k)}<b>${esc(TYPES[k].n)}</b><i>${TYPES[k].w} mod.</i></button>`).join('')}</div>`).join('')}
  else if(tab==='props'){
   const it=sel&&byId(sel),w=selW&&st.wires.find(x=>x.id===selW);
   if(it){const T=TYPES[it.k];s=`<h3>${esc(T.n)}</h3><p class="muted">${it.r<0?'Nahoře ve skříni (mimo DIN)':'Řada '+(it.r+1)}, pozice ${it.c+1}, šířka ${itT(it).w} mod.</p>
@@ -475,7 +486,16 @@ function renderPane(){let s='';
   <p class="muted">Rozpracovaný návrh se průběžně ukládá v tomto prohlížeči.</p>
   <h3>Nový návrh</h3><div class="row"><button class="btn" data-a="nNew">Prázdný</button><button class="btn" data-a="nByt">Vzor: byt</button><button class="btn" data-a="nFve">Vzor: FVE</button></div>
   <h3>Zakázka${st.job?' – '+esc(st.job):''}</h3>${jobBox()}`}
- pane.innerHTML=s}
+ pane.innerHTML=s;try{renderTop()}catch(e){}}
+let libQ='';
+function renderTop(){const cj=String(st.job||''),gr=(LIB||gh.list)?(jobGroups().find(x=>x[0]===cj)||[0,[]])[1]:[],cur=gr.some(isCur);
+ $('crumb').innerHTML=(cj?`<span class="job">${esc(cj)}</span>`:'')+gr.map(r=>{const d=rowData(r)||{};return `<button class="chip${isCur(r)?' on':''}" ${r.l?`data-lo="${esc(r.l.id)}"`:`data-go="${esc(r.g.path)}"`}>${esc(d.name||r.name)}</button>`}).join('')+(cur?'':`<button class="chip on">${esc(st.name||'Rozvaděč')}</button>`)+`<button class="chip add" data-lg="${esc(cj)}">+ Rozvaděč</button>`;
+ let k='';try{const used=dinUsed(),tot=dinRows()*st.cols,h=heat(),ch=check(),nw=ch.filter(c=>c.w).length;
+  k=`<div>MODULY<b>${used} / ${tot}</b><i><s style="width:${tot?Math.min(100,used/tot*100):0}%"></s></i></div>`+
+  `<div class="${h&&h.ok===false?'bad':''}">OTEPLENÍ<b>${h?h.ptot.toFixed(1).replace('.',','):'–'} W${h&&h.pe!==null?' z '+h.pe+' W':''}</b><i><s style="width:${h&&h.pe?Math.min(100,h.ptot/h.pe*100):0}%;background:${h&&h.ok===false?'var(--warn)':'var(--ok)'}"></s></i></div>`+
+  `<div class="${nw?'w':''}">KONTROLA<b>${ch.length?ch.length+' '+(ch.length===1?'nález':ch.length<5?'nálezy':'nálezů'):'Bez nálezů'}</b>${ch[0]?`<span style="font-weight:500;letter-spacing:0">${esc(String(ch[0].m).slice(0,70))}</span>`:''}</div>`}catch(e){}
+ $('kpi').innerHTML=k}
+$('crumb').addEventListener('click',e=>{const b=e.target.closest('[data-lo],[data-go],[data-lg]');if(!b)return;if(b.dataset.lo)libOpen(b.dataset.lo,false);else if(b.dataset.go)ghOpen(b.dataset.go);else newInJob(b.dataset.lg)});
 function renderAll(){try{saveBtn()}catch(e){}renderCab();renderHint();renderTabs();renderPane()}
 
 /* ---------- checks ---------- */
@@ -626,7 +646,7 @@ pane.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-jd]')){rowDel(b.dataset.jd);return}
  if(b=t.closest('[data-a]'))act(b.dataset.a)});
 pane.addEventListener('focusin',e=>{if(e.target.matches('input[data-f],input[data-p]'))pushH()});
-pane.addEventListener('input',e=>{const t=e.target;
+pane.addEventListener('input',e=>{const t=e.target;if(t.id==='libq'){libQ=t.value;renderPane();const q=$('libq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
  if(t.dataset.f){const it=byId(sel);if(it){it[t.dataset.f]=t.value;save();renderCab()}}
  else if(t.dataset.p){st[t.dataset.p]=t.value;save();renderHint()}
  else if(t.dataset.z){st.kz=kzD();st.kz[t.dataset.z]=t.value;save();if(['prist','vcp','kal','kl','kaltyp'].includes(t.dataset.z)){try{const m=meterDef();m[t.dataset.z]=t.value;localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}}}
