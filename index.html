@@ -430,7 +430,7 @@ function renderPane(){let s='';
  if(tab==='lib'){s=`<label for="p-brand" style="margin-top:0">Výrobce přístrojů v rozvaděči</label>${brSel(st.brand||'noark','p-brand',false)}${st.items.some(i=>i.r>=0&&TYPES[i.k].d==='bar'&&i.k!=='nfi')?'<div class="row"><button class="btn pri" data-a="barsUp">Svorkovnice N/PE nahoru do skříně</button></div>':''}`+CATS.map(([n,ks])=>`<h3>${n}</h3><div class="lib">${ks.map(k=>`<button class="card${placeK===k?' on':''}" data-k="${k}">${mini(k)}<b>${esc(TYPES[k].n)}</b><i>${TYPES[k].w} mod.</i></button>`).join('')}</div>`).join('')}
  else if(tab==='props'){
   const it=sel&&byId(sel),w=selW&&st.wires.find(x=>x.id===selW);
-  if(it){const T=TYPES[it.k];s=`<h3>${esc(T.n)}</h3><p class="muted">${it.r<0?'Nahoře ve skříni (mimo DIN)':'Řada '+(it.r+1)}, pozice ${it.c+1}, šířka ${T.w} mod.</p>
+  if(it){const T=TYPES[it.k];s=`<h3>${esc(T.n)}</h3><p class="muted">${it.r<0?'Nahoře ve skříni (mimo DIN)':'Řada '+(it.r+1)}, pozice ${it.c+1}, šířka ${itT(it).w} mod.</p>
    <div class="g2"><div><label for="f-label">Označení</label><input id="f-label" data-f="label" value="${esc(it.label)}"></div><div><label for="f-par">Parametry</label><input id="f-par" data-f="par" value="${esc(it.par)}"></div></div>
    <label for="f-circ">Okruh / popis</label><input id="f-circ" data-f="circ" value="${esc(it.circ)}" placeholder="např. Zásuvky kuchyň">
    <label for="f-cab">Kabel</label><input id="f-cab" data-f="cab" value="${esc(it.cab)}" placeholder="např. CYKY-J 3×2,5">
