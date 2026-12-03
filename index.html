@@ -404,7 +404,7 @@ const $=id=>document.getElementById(id),cab=$('cab'),stage=$('stage'),pane=$('pa
 function renderCab(){if(view==='sch'){const ww=Math.max(300,stage.clientWidth-36);cab.setAttribute('viewBox','0 0 297 210');cab.style.width=ww+'px';cab.style.height=(ww*210/297)+'px';cab.innerHTML=schemaSheetSVG(false);return}const w=W(),h=H();if(!zoom)zoom=fitZoom();cab.setAttribute('viewBox',`0 0 ${w} ${h}`);cab.style.width=w*zoom+'px';cab.style.height=h*zoom+'px';cab.innerHTML=cabSVG(true)}
 const fitZoom=()=>Math.max(.4,Math.min(3,(stage.clientWidth-36)/W(),(stage.clientHeight-90)/H()));
 function renderHint(){const h=$('hint');let s='';
- if(placeK)s=`<span>Vkládáš <b>${esc(TYPES[placeK].n)}</b> – klepni na lištu${placeK==='comb'?' (do horní poloviny přístrojů = lišta nahoře, do spodní = dole)':''}.</span><button class="btn" data-a="auto">Na volné místo</button><button class="btn pri" data-a="done">Hotovo</button>`;
+ if(placeK)s=`<span>Vkládáš <b>${esc(TYPES[placeK].n)}</b> – klepni na lištu${placeK==='comb'?' (do horní poloviny přístrojů = lišta nahoře, do spodní = dole)':TYPES[placeK].d==='bar'?' – svorkovnice se umístí do skříně mimo DIN lištu':''}.</span><button class="btn" data-a="auto">Na volné místo</button><button class="btn pri" data-a="done">Hotovo</button>`;
  else if(wireMode)s=`<span><i style="display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;background:${COLORS[curCol].c}"></i> ${esc(COLORS[curCol].n)} ${csT(curCs)} mm² – ${pend?'klepni na druhou svorku':'klepni na první svorku'}</span><button class="btn pri" data-a="wdone">Hotovo</button>`;
  else if(sel&&(st.combs||[]).some(b=>b.id===sel))s=`<span>Hřebenová lišta ${(st.combs.find(b=>b.id===sel)||{}).b?'dole':'nahoře'}</span><button class="btn" data-a="flipc">Přesunout ${(st.combs.find(b=>b.id===sel)||{}).b?'nahoru':'dolů'}</button><button class="btn del" data-a="delsel">Smazat</button>`;
  else if(sel)s=`<span>Vybraný přístroj můžeš přetáhnout jinam.</span><button class="btn del" data-a="delsel">Smazat</button>`;
@@ -510,6 +510,8 @@ function placeAt(p){if(placeK==='comb'){let c=p.c,start=null,end=null;const at=c
   let it=at(c)||at(c+1)||at(c+2)||at(c+3);if(!it){toast('Lištu polož na řadu přístrojů');return}start=it.c;end=it.c+TYPES[it.k].w;while(at(end)){const n2=at(end);end=n2.c+TYPES[n2.k].w}
   if((st.combs||[]).some(b=>b.r===p.r&&!!b.b===combBot&&start<b.c+b.w&&b.c<end)){toast('Tady už lišta je');return}
   mut(()=>{st.combs=st.combs||[];st.combs.push(Object.assign({id:nid('cb'),r:p.r,c:start,w:end-start},combBot?{b:true}:{}))});return}
+ if(TYPES[placeK].d==='bar'&&!isX(p.r)){const k=placeK,T=TYPES[k];let r=(st.xrows||[]).filter(x=>x<st.rows).find(x=>{for(let c=0;c+T.w<=st.cols;c++)if(free(x,c,T.w))return true;return false});
+  mut(()=>{if(r===undefined){r=st.rows;st.rows++;st.xrows=[...(st.xrows||[]),r]}let c=0;while(c+T.w<=st.cols&&!free(r,c,T.w))c++;st.items.push({id:nid('i'),k,r,c,label:nextLabel(T.pre),par:T.par,circ:''})});zoom=0;renderCab();toast('Svorkovnice je ve skříni mimo DIN lištu (řada '+(r+1)+')');return}
  const T=TYPES[placeK];if(!free(p.r,p.c,T.w)){toast('Tady není místo – vyber volnou pozici');return}
  mut(()=>{st.items.push({id:nid('i'),k:placeK,r:p.r,c:p.c,label:nextLabel(T.pre),par:T.par,circ:''})})}
 let wdrag=null;
