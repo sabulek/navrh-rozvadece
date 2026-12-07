@@ -846,7 +846,9 @@ function shareBar(file){let b=document.getElementById('shareBar');if(!b){b=docum
  go.onclick=async()=>{try{await navigator.share({files:[file],title:file.name})}catch(e){if(e&&e.name!=='AbortError')dlLink(file)}b.remove()};x.onclick=()=>b.remove();b.append(t,go,x)}
 function dlLink(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=b.name||'soubor';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function saveFile(fn,data){const dl=await getDl();if(!dl){try{const ext=(fn.split('.').pop()||'').toLowerCase(),file=new File([data],fn,{type:MIME[ext]||(data instanceof Blob&&data.type)||'application/octet-stream'});
- if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});toast('Hotovo: '+fn)}catch(e){if(e&&e.name==='AbortError')toast('Sdílení zrušeno');else shareBar(file)}return}
+ // systémové sdílení jen na telefonu a tabletu (iPad se hlásí jako Macintosh s dotykem); na počítači rovnou stáhnout
+  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(mob&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});toast('Hotovo: '+fn)}catch(e){if(e&&e.name==='AbortError')toast('Sdílení zrušeno');else shareBar(file)}return}
  dlLink(file);toast('Staženo: '+fn)}catch(e){toast('Soubor se nepodařilo uložit')}return}
  try{await dl.save({filename:fn,data});toast('Uloženo: '+fn)}catch(err){const c=err&&err.code;toast(c==='declined'?'Uložení zrušeno':c==='host_unavailable'?'Tahle aplikace neumí ukládat – otevři návrh v prohlížeči.':'Soubor se nepodařilo uložit')}}
 function saveJson(){saveFile(slug(st.name)+'.json',JSON.stringify(st,null,1))}
