@@ -15,6 +15,7 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
   - chybějící hlavní vypínač nebo přepěťová ochrana.
 - **Oteplení:** výpočet podle ČSN EN 61439-1 čl. 10.10.4.2. Ztráty přístrojů se počítají z RDF podle ČSN EN 61439-3 a výsledek Ptot se porovnává s Pe skříně.
 - **Databáze skříní:** v Projektu jde vybrat skříň s katalogovým Pe (ABB UK636, Famatel ACQUA 3926-T, ETI ECT24PO). Výběr vyplní typ skříně, krytí a Pe.
+- **Skříň podle štítku:** z fotky štítku nebo zadaného typu doplní Claude skříň, řady, moduly, krytí a Pe. Na GitHub Pages přes vlastní Claude API klíč (jen v zařízení, společný s Revizemi strojů) s vyhledáním katalogu na webu. Pe se přijme jen z databáze programu, ze štítku nebo ze skutečně nalezené stránky a uživatel ho potvrzuje. Na claude.ai bez klíče, ale bez hledání na webu.
 - **Kusové ověření:** hodnoty z měřicího přístroje lze zadat i se znaménkem (`>999`, `< 0,1`, `≥20`). Pro vyhodnocení se použije číslo, do protokolu se vytiskne zadaný text. Měřicí přístroj se pamatuje jako výchozí pro nové zakázky, údaj o kalibraci je buď *datum kalibrace + č. KL*, nebo *platná do*.
 - **Kompletní PDF:** v Projektu u tlačítka exportu je vidět, které listy se vynechají a proč (chybí Pe, chybí údaje kusové zkoušky).
 - **Schéma bez hlavního vypínače:** když z přívodu jde víc chráničů paralelně (vstupy propojené mezi sebou), kreslí se jako odbočky z jedné přípojnice.
