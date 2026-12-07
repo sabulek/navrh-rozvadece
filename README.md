@@ -23,7 +23,7 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
 - **Popisky přístrojů:** ve skutečné šířce modulu, s fází barevně odlišenou.
 - **Kompletní dokumentace:** jedno PDF obsahuje titulní list, prohlášení, schéma, pohled s rozpiskou, štítek a popisky.
 - **Knihovna rozvaděčů:** na claude.ai je uložená v cloudu pod účtem uživatele. Jinde se ukládá do `localStorage` prohlížeče.
-- **Sdílení mezi zařízeními:** rozvaděče se ukládají do **soukromého** repozitáře `sabulek/navrh-rozvadece-data` přes GitHub API. Na každém zařízení se v Knihovna → Sdílení mezi zařízeními zadá repozitář a Fine-grained token (Contents: Read and write jen pro tento repozitář; zůstává jen v `localStorage` zařízení). Veřejný repozitář aplikace odmítne. Seznam se obnovuje každou minutu, změny se ukládají asi 15 s po poslední úpravě. Když se verze na GitHubu mezitím změnila, nic se nepřepíše a aplikace nechá vybrat. Na claude.ai se používá knihovna pod účtem uživatele.
+- **Sdílení mezi zařízeními:** rozvaděče se ukládají do **soukromého** repozitáře `sabulek/navrh-rozvadece-data` přes GitHub API. Na každém zařízení se v knihovně vlevo dole (Zapnout sdílení) zadá repozitář a Fine-grained token (Contents: Read and write jen pro tento repozitář; zůstává jen v `localStorage` zařízení). Veřejný repozitář aplikace odmítne. Seznam se obnovuje každou minutu, změny se ukládají asi 15 s po poslední úpravě. Když se verze na GitHubu mezitím změnila, nic se nepřepíše a aplikace nechá vybrat. Na claude.ai se používá knihovna pod účtem uživatele.
 
 ## Spuštění
 

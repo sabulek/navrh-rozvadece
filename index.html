@@ -84,6 +84,35 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
  .hide-s{display:none}
 }
 @media(max-width:600px){.top{gap:6px;padding:8px}.top .btn{padding:0 10px;min-width:44px}.brand .bt{display:none}}
+/* knihovna vlevo, rozvaděč uprostřed, formulář vpravo */
+.app{grid-template-rows:auto minmax(0,1fr)}
+.main{grid-template-columns:290px minmax(0,1fr)}
+.work{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.libs{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+.lHead{display:grid;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.lHead .row{margin:0;flex-wrap:nowrap}
+.lk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mut);text-align:center}.lk b{display:block;font:700 20px/1.1 'Barlow Condensed',sans-serif;color:var(--ink)}.lk .ok b{color:var(--ok)}.lk .soon b{color:light-dark(#9a5b00,#f0b45a)}.lk .bad b{color:var(--warn)}
+.lList{flex:1;overflow:auto;padding:4px 8px 20px}
+.grp{display:flex;align-items:center;gap:6px;margin:12px 2px 2px 6px;font:700 15px/1.2 'Barlow Condensed',sans-serif;color:var(--mut)}.grp span{flex:1}.grp button{min-width:36px;min-height:36px;border:0;border-radius:8px;background:none;color:var(--acc);font:600 20px Barlow;cursor:pointer}.grp button:hover{background:var(--chip)}
+.mrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:56px;padding:8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mrow:hover{background:var(--chip)}.lOn{border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent)}.lOn .mrow:hover{background:none}
+.mrow .no{font:700 19px/1 'Barlow Condensed',sans-serif;text-align:center;color:var(--acc);overflow-wrap:anywhere}.mrow b,.mrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow b{display:block;font-weight:600;line-height:1.25}.mrow small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;background:var(--chip);color:var(--mut)}.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.soon{background:color-mix(in srgb,#c77d0a 18%,transparent);color:light-dark(#8a5200,#f0b45a)}.pill.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.lAct{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}.lAct .btn{min-height:36px;padding:0 10px;font-size:14px}
+.lSync{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 14px/1.3 Barlow,sans-serif;text-align:left;cursor:pointer}.lSync:hover{background:var(--chip)}.lSync i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mut)}.lSync i.ok{background:var(--ok)}.lSync i.bad{background:var(--warn)}
+.mrow:focus-visible,.grp button:focus-visible,.lSync:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.side .pane{background:var(--bg);padding:12px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}.sec>h3{margin:0 0 6px}.pane>.empty{background:var(--panel);margin-bottom:12px!important}
+.kpi{flex-wrap:nowrap}.kpi div{flex:1 1 0}.kpi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lConf{margin:8px 4px;padding:10px 12px;border:1px solid var(--warn);border-radius:12px;font-size:14px}
+@media(min-width:1101px){.tabs [data-tab=lib2],.crumb .chip,#bNew{display:none}}
+@media(min-width:1101px) and (max-width:1300px){.main{grid-template-columns:260px minmax(0,1fr)}.body{grid-template-columns:minmax(0,1fr) 330px}.top .brand small{display:none}}
+@media(max-width:1100px){
+ .main{grid-template-columns:minmax(0,1fr)}.app:not(.lb) .libs{display:none}.app.lb .body{display:none}
+ .app.lb .main{grid-template-rows:auto minmax(0,1fr)}.app.lb .work{order:-1;display:block}.libs{border-right:0}
+}
+@media(max-width:860px){.app{grid-template-rows:auto auto}.work{display:block}.body{grid-template-columns:minmax(0,1fr)}.main{display:block}.app.lb .main{display:flex;flex-direction:column}.sw{top:56px}.lList{overflow:visible}.side .pane{padding:10px}}
+@media(max-width:600px){.crumb{flex:1}.crumb>*{display:none!important}#bNew{display:none}.top .btn{padding:0 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
@@ -98,8 +127,20 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
   <button class="btn" id="bWire">Vodiče</button>
   <button class="btn pri" id="bPdf" title="Kompletní dokumentace v jednom PDF"><span class="hide-s">Dokumentace </span>PDF</button>
  </header>
- <nav class="tabs" role="tablist" id="tabs"></nav>
  <div class="main">
+  <aside class="libs" id="libs" aria-label="Knihovna rozvaděčů">
+   <div class="lHead">
+    <select id="lJob" aria-label="Zakázka"></select>
+    <input id="lQ" type="search" placeholder="Hledat rozvaděč…" aria-label="Hledat rozvaděč">
+    <div class="lk" id="lKpi"></div>
+    <div class="row"><button class="btn pri" id="lNew">＋ Nový</button><button class="btn" id="lPdf" title="Dokumentace všech rozvaděčů vybrané zakázky">PDF zakázky</button></div>
+   </div>
+   <div class="lList" id="lList"></div>
+   <button class="lSync" id="lSync"></button>
+  </aside>
+  <div class="work">
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="body">
   <section class="sw">
    <div class="kpi" id="kpi"></div>
    <div class="stage" id="stage"><svg id="cab" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -109,8 +150,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
   <aside class="side">
    <div class="pane" id="pane"></div>
   </aside>
+  </div>
+  </div>
  </div>
 </div>
+<div class="dlg" id="shDlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="shT"><h3 id="shT" style="margin-top:0">Sdílení mezi zařízeními</h3><div id="shBody"></div></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <div class="toast" id="toast"></div>
 <div class="dlg" id="newDlg" hidden><div class="dlgBox" role="dialog" aria-modal="true" aria-labelledby="newT">
@@ -427,8 +471,8 @@ function renderHint(){const h=$('hint');let s='';
  else if(sel)s=`<span>Vybraný přístroj můžeš přetáhnout jinam.</span><button class="btn del" data-a="delsel">Smazat</button>`;
  else if(selW)s=`<span>Kolečko na konci vodiče přetáhni na jinou svorku, prostředním úchytem posuneš vodič v liště.</span><button class="btn" data-a="wlaneReset">Výchozí vedení</button><button class="btn del" data-a="delsel">Smazat</button>`;
  h.innerHTML=s;$('bWire').classList.toggle('on',wireMode);$('bUndo').disabled=!hist.length;$('pname').textContent=st.name}
-const TABS=[['proj','1 Údaje'],['lib','2 Přístroje'],['props','Vlastnosti'],['wires','3 Vodiče'],['bom','4 Rozpiska'],['kz','5 Kusovka'],['lib2','Knihovna']];
-function renderTabs(){document.querySelector('.app').classList.toggle('ud',tab==='proj');$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('');const b=$('tabs').querySelector('[aria-selected=true]');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+const TABS=[['proj','1 Údaje'],['lib','2 Přístroje'],['props','Vlastnosti'],['wires','3 Vodiče'],['bom','4 Rozpiska'],['kz','5 Kusovka']];TABS.unshift(['lib2','☰ Knihovna']);
+function renderTabs(){document.querySelector('.app').classList.toggle('ud',tab==='proj');document.querySelector('.app').classList.toggle('lb',tab==='lib2');$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('');const b=$('tabs').querySelector('[aria-selected=true]');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'})}
 const mini=k=>{const wp=TYPES[k].w*M;return `<svg viewBox="-2 -2 ${wp+4} ${DH+4}" aria-hidden="true">${drawType(k,TYPES[k].par,st.brand)}</svg>`};
 const colorChips=(cur,attr)=>`<div class="cols">${Object.entries(COLORS).map(([k,c])=>`<button class="cc${cur===k?' on':''}" ${attr}="${k}"><i style="background:${k==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 6px,#f1cf1f 6px 12px)':c.c}"></i>${esc(c.n)}</button>`).join('')}</div>`;
 const sw=c=>c==='PE'?'repeating-linear-gradient(90deg,#2f9a40 0 5px,#f1cf1f 5px 10px)':COLORS[c].c;
@@ -462,15 +506,6 @@ function renderPane(){let s='';
   s=`<div class="stat"><div><b>${st.items.filter(i=>TYPES[i.k].d!=='blank').length}</b><br>přístrojů</div><div><b>${used}/${tot}</b><br>modulů obsazeno</div><div><b>${st.wires.length}</b><br>vodičů</div></div>
   <h3>Kontrola</h3>${ch.length?`<ul class="wl chk">${ch.map(c=>`<li class="w${c.w}">${c.w?'⚠ ':'• '}${esc(c.m)}</li>`).join('')}</ul><p class="muted">Kontrola průřezů je orientační – dimenzování dle způsobu uložení (ČSN 33 2000-5-52) ověř.</p>`:'<p style="color:var(--ok)">Bez nálezů.</p>'}
   ${heatHTML()}<h3>Rozpiska přístrojů</h3><table><thead><tr><th>Ozn.</th><th>Přístroj</th><th>Param.</th><th>Kabel</th><th>Okruh</th></tr></thead><tbody>${sorted().filter(i=>TYPES[i.k].d!=='blank').map(i=>`<tr><td>${esc(i.label)}</td><td>${esc(TYPES[i.k].n)}${serOf(i.k,brOf(i))?`<br><small style="color:var(--mut)">${esc(brOf(i).t+' '+serOf(i.k,brOf(i)))}</small>`:''}</td><td>${esc(i.par)}</td><td>${esc(i.cab)}</td><td>${esc(i.circ)}</td></tr>`).join('')}</tbody></table>`}
- else if(tab==='lib2'){
-  if(!LIB)s=`<div class="empty">${esc(libErr||'Načítám knihovnu…')}</div>`;
-  else{s=`<h3>Uložit aktuální rozvaděč</h3><label for="libName">Název v knihovně</label><input id="libName" value="${esc(st.libName||[st.name,st.job].filter(Boolean).join(' – '))}"><div class="row">${st.libId?'<button class="btn pri" data-a="libSave">Uložit změny</button><button class="btn" data-a="libNew">Uložit jako nový</button>':'<button class="btn pri" data-a="libNew">Uložit do knihovny</button>'}</div><p class="muted">${libLocal?'Lokální knihovna je v tomto prohlížeči.':'Lokální knihovna je u programu pod tvým účtem – stejná na počítači i na iPadu.'}${gh.tok?' Uložení zapíše rozvaděč i do soukromého repozitáře na GitHubu.':inClaude?'':' Pro stejné rozvaděče na všech zařízeních zapni dole sdílení.'}</p><h3>Moje zakázky a rozvaděče</h3>${trash.length?'<div class="row">'+undoBtn()+'</div>':''}`;
-   const rows=libRows(),badge=(t,c)=>`<span style="display:inline-block;font-size:13px;padding:1px 7px;border-radius:9px;margin-right:4px;background:${c};color:#fff">${t}</span>`;
-   s+=`${gh.tok?`<div class="row" style="margin-top:0;align-items:center"><span class="muted" style="flex:1 1 auto">${gh.busy?'Synchronizuji s GitHubem…':gh.list?`Na GitHubu ${gh.list.length} rozvaděčů ve složce rozvadece/`:'GitHub zatím nenačten'}</span><button class="btn" data-a="ghRefresh"${gh.busy?' disabled':''}>Obnovit</button></div>`:''}${gh.err?`<p class="muted" style="color:var(--warn)">${esc(gh.err)}</p>`:''}`;
-   if(gh.conflict)s+=`<div class="empty" style="border-color:var(--warn);color:var(--ink)"><b style="color:var(--warn)">Na GitHubu je jiná verze tohoto rozvaděče</b><br>GitHub: ${esc(dtx(gh.conflict.remote)||'neznámé datum')} · tady: ${esc(dtx(gh.conflict.local)||'neznámé datum')}<br>Novější je ${gh.conflict.remote>gh.conflict.local?'<b>GitHub</b>':'<b>tato verze</b>'}.<div class="row"><button class="btn" data-a="ghTake">Načíst z GitHubu</button><button class="btn del" data-a="ghForce">Přepsat GitHub touto verzí</button></div></div>`;
-   s+=libList===null&&!gh.list?`<div class="empty">${esc(libErr||'Načítám…')}</div>`:!rows.length?'<div class="empty">Knihovna je zatím prázdná. Ulož do ní aktuální rozvaděč tlačítkem výše.</div>':jobGroups(rows).map(([job,rs])=>`<div style="margin:14px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px"><b style="font:700 17px 'Barlow Condensed',sans-serif">${esc(job||'Bez zakázky')}</b> <small style="color:var(--mut)">${rs.length} ${rs.length===1?'rozvaděč':rs.length<5?'rozvaděče':'rozvaděčů'}</small><ul class="wl">${rs.map(r=>{const l=r.l,g=r.g,lu=l&&l.updated||'',gu=g&&g.updated||'',both=l&&g,newer=both&&lu&&gu&&lu!==gu?(gu>lu?'g':'l'):'';
-    return `<li class="${(l&&l.id===st.libId)||(g&&g.path===st.ghPath)?'on':''}" style="flex-wrap:wrap"><span style="flex:1 1 100%">${g?badge('GitHub','#24292f'):''}${l?badge('Lokální','#2e7d32'):''}<b>${esc(r.name)}</b><br><small style="color:var(--mut)">${esc(r.place||'')}${g?' · GitHub '+esc(dtx(gu)||'bez data'):''}${l?' · lokálně '+esc(dtx(lu)||''):''}${newer?` · <b style="color:var(--warn)">novější je ${newer==='g'?'GitHub':'lokální'}</b>`:''}</small></span>${g?`<button class="btn${newer==='g'?' pri':''}" data-go="${esc(g.path)}">Otevřít${l?' z GitHubu':''}</button>`:''}${l?`<button class="btn${newer==='l'?' pri':''}" data-lo="${esc(l.id)}">Otevřít${g?' lokální':''}</button><button class="btn" data-lt="${esc(l.id)}">Jako šablona</button><button class="btn del" data-ld="${esc(l.id)}">${libDel===l.id?'Opravdu smazat?':'Smazat'}</button>`:''}</li>`}).join('')}</ul><div class="row"><button class="btn" data-lg="${esc(job)}">+ Další rozvaděč do zakázky</button>${rs.length>1?`<button class="btn" data-lj="${esc(job)}">Dokumentace celé zakázky PDF</button>`:''}</div></div>`).join('');
-   s+=inClaude?'':`<h3>Sdílení mezi zařízeními</h3>${gh.tok?`<p class="muted">Propojeno s <code>${esc(gh.repo)}</code>. Token je uložený jen v tomto zařízení. Uložit do knihovny zapíše i soubor <code>${esc(ghPathOf(st))}</code>.</p><label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="ghAuto" ${gh.auto?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Automaticky ukládat na GitHub chvíli po poslední změně</label><div class="row"><button class="btn del" data-a="ghTokDel">Odebrat token</button></div>`:`<p class="muted">Na iPadu, telefonu i počítači uvidíš stejné rozvaděče. Data se ukládají do tvého <b>soukromého</b> GitHub repozitáře. Na každém zařízení zadej stejný repozitář a token (Contents: Read and write).</p><label for="ghRepo">Repozitář pro data</label><input id="ghRepo" autocapitalize="off" value="${esc(gh.repo)}"><label for="ghTok">GitHub token</label><input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row"><button class="btn pri" data-a="ghTokSave">Zapnout sdílení</button></div><p class="muted" id="ghSt" role="status"></p>`}`;}}
  else if(tab==='kz'){const z=kzD(),Fz=(f,l,ph='')=>`<label for="z-${f}">${l}</label><input id="z-${f}" data-z="${f}" value="${esc(z[f])}" placeholder="${esc(ph)}">`,miss=kzMissing(),rcs=kzRcds();
   s=`<h3>Protokol o kusovém ověření</h3><p class="muted">ČSN EN IEC 61439-1 ed. 3, čl. 11. Číslo protokolu <b>${esc(kzNum())}</b> – změníš v Údajích (Protokol o kusovém ověření č.).</p>
   <div class="g2"><div>${Fz('dat','Datum ověření','např. '+st.date)}</div><div>${Fz('uiso','Zkušební napětí Uiso [V]')}</div></div>
@@ -486,7 +521,9 @@ function renderPane(){let s='';
   <p class="muted">Rozpracovaný návrh se průběžně ukládá v tomto prohlížeči.</p>
   <h3>Nový návrh</h3><div class="row"><button class="btn" data-a="nNew">Prázdný</button><button class="btn" data-a="nByt">Vzor: byt</button><button class="btn" data-a="nFve">Vzor: FVE</button></div>
   <h3>Zakázka${st.job?' – '+esc(st.job):''}</h3>${jobBox()}`}
- pane.innerHTML=s;try{renderTop()}catch(e){}}
+ pane.innerHTML=s;if(tab!=='lib')secWrap();try{renderTop()}catch(e){}renderLibs()}
+// nadpisy a pole pod nimi do karet
+function secWrap(){let sec=null;[...pane.childNodes].forEach(n=>{if(n.nodeName==='H3'){sec=document.createElement('section');sec.className='sec';pane.insertBefore(sec,n)}if(sec)sec.appendChild(n)})}
 let libQ='';
 function renderTop(){const cj=String(st.job||''),gr=(LIB||gh.list)?(jobGroups().find(x=>x[0]===cj)||[0,[]])[1]:[],cur=gr.some(isCur);
  $('crumb').innerHTML=(cj?`<span class="job">${esc(cj)}</span>`:'')+gr.map(r=>{const d=rowData(r)||{};return `<button class="chip${isCur(r)?' on':''}" ${r.l?`data-lo="${esc(r.l.id)}"`:`data-go="${esc(r.g.path)}"`}>${esc(d.name||r.name)}</button>`}).join('')+(cur?'':`<button class="chip on">${esc(st.name||'Rozvaděč')}</button>`)+`<button class="chip add" data-lg="${esc(cj)}">+ Rozvaděč</button>`;
@@ -495,7 +532,52 @@ function renderTop(){const cj=String(st.job||''),gr=(LIB||gh.list)?(jobGroups().
   `<div class="${h&&h.ok===false?'bad':''}">OTEPLENÍ<b>${h?h.ptot.toFixed(1).replace('.',','):'–'} W${h&&h.pe!==null?' z '+h.pe+' W':''}</b><i><s style="width:${h&&h.pe?Math.min(100,h.ptot/h.pe*100):0}%;background:${h&&h.ok===false?'var(--warn)':'var(--ok)'}"></s></i></div>`+
   `<div class="${nw?'w':''}">KONTROLA<b>${ch.length?ch.length+' '+(ch.length===1?'nález':ch.length<5?'nálezy':'nálezů'):'Bez nálezů'}</b>${ch[0]?`<span style="font-weight:500;letter-spacing:0">${esc(String(ch[0].m).slice(0,70))}</span>`:''}</div>`}catch(e){}
  $('kpi').innerHTML=k}
-$('crumb').addEventListener('click',e=>{const b=e.target.closest('[data-lo],[data-go],[data-lg]');if(!b)return;if(b.dataset.lo)libOpen(b.dataset.lo,false);else if(b.dataset.go)ghOpen(b.dataset.go);else newInJob(b.dataset.lg)});
+$('crumb').addEventListener('click',e=>{const b=e.target.closest('[data-lo],[data-go],[data-lg]');if(!b)return;if(b.dataset.lg!==undefined){newInJob(b.dataset.lg);return}const r=libRows().find(x=>b.dataset.lo?x.l&&x.l.id===b.dataset.lo:x.g&&x.g.path===b.dataset.go);if(r)openRow(r.key)});
+/* ---------- knihovna vlevo ---------- */
+let lJob='',lQ='',lCur=null;const rowStC=new Map();
+// stav rozvaděče: spočítá se z uložených dat (dočasně se přepne st, vše synchronně)
+function rowStat(r){const d=isCur(r)?st:rowData(r);if(!d)return{k:'bad',t:'Poškozený'};const js=JSON.stringify(d),c=rowStC.get(r.key);if(c&&c.js===js)return c.v;
+ const keep=st;let v={k:'',t:'–'};try{st=Object.assign(blankSt(),JSON.parse(js));st.items=st.items.filter(i=>TYPES[i.k]);const h=heat(),n=reqMissing().length,sk=skipInfo().length;
+  v=!st.items.length?{k:'',t:'Prázdný'}:h&&h.ok===false?{k:'bad',t:'Oteplení'}:n?{k:'soon',t:'Chybí údaje'}:sk?{k:'soon',t:heatOk()?'Bez kusovky':'Bez Pe'}:{k:'ok',t:'Hotovo'}}catch(e){}finally{st=keep}
+ rowStC.set(r.key,{js,v});return v}
+const lNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function renderLibs(){try{const all=libRows(),jobs=[...new Set(all.map(r=>r.job))].sort((a,b)=>a.localeCompare(b,'cs'));
+ if(lJob!==''&&!jobs.includes(lJob.slice(1)))lJob='';
+ $('lJob').innerHTML=`<option value="">Všechny zakázky</option>`+jobs.map(j=>`<option value="${esc('j'+j)}"${lJob==='j'+j?' selected':''}>${esc(j||'Bez zakázky')}</option>`).join('');
+ const q=lNorm(lQ),rows=all.filter(r=>(!lJob||'j'+r.job===lJob)&&(!q||lNorm([r.name,r.job,r.place].join(' ')).includes(q))),cnt={ok:0,soon:0,bad:0,'':0};
+ const list=jobGroups(rows);rows.forEach(r=>cnt[rowStat(r).k]++);
+ $('lKpi').innerHTML=`<div><b>${rows.length}</b>celkem</div><div class="ok"><b>${cnt.ok}</b>hotovo</div><div class="soon"><b>${cnt.soon+cnt['']}</b>rozdělané</div><div class="bad"><b>${cnt.bad}</b>řešit</div>`;
+ $('lPdf').disabled=!rows.length;
+ let h='';
+ if(gh.conflict&&gh.conflict.path===(st.ghPath||ghPathOf(st)))h+=`<div class="lConf"><b style="color:var(--warn)">Otevřený rozvaděč má na GitHubu jinou verzi</b><br>GitHub: ${esc(dtx(gh.conflict.remote)||'bez data')}<br>Tady: ${esc(dtx(gh.conflict.local)||'bez data')}<div class="row"><button class="btn" data-a="ghTake">Načíst z GitHubu</button><button class="btn del" data-a="ghForce">Přepsat GitHub</button></div></div>`;
+ if(gh.err)h+=`<p class="muted" style="color:var(--warn);margin:8px 6px">${esc(gh.err)}</p>`;
+ if(trash.length)h+=`<div class="row" style="margin:8px 4px">${undoBtn()}</div>`;
+ if(!all.some(isCur)&&LIB&&st.items.length)h+=`<div class="grp"><span>Rozpracovaný, neuložený</span></div><div class="lOn"><button class="mrow" data-cur="1"><span class="no">${esc(shortN(st.name))}</span><span><b>${esc(st.name||'Rozvaděč')}</b><small>${esc(st.job||'')}</small></span><span class="pill soon">Neuložený</span></button><div class="lAct"><button class="btn pri" data-a="libNew">Uložit do knihovny</button></div></div>`;
+ h+=list.map(([job,rs])=>`<div class="grp"><span>${esc(job||'Bez zakázky')}</span><button data-lg="${esc(job)}" title="Přidat rozvaděč do zakázky" aria-label="Přidat rozvaděč do zakázky ${esc(job)}">＋</button></div>`+rs.map(r=>{const on=isCur(r),d=(on?st:rowData(r))||{},x=rowStat(r),lu=r.l&&r.l.updated||'',gu=r.g&&r.g.updated||'',nm=d.name||r.name,sh=shortN(nm),rest=nm.slice(sh.length).replace(/^[\s–—-]+/,'')||nm;
+  return `<div class="${on?'lOn':''}"><button class="mrow" data-row="${esc(r.key)}"${on?' aria-current="true"':''}><span class="no">${esc(sh)}</span><span><b>${esc(rest)}</b><small>${esc([d.place||r.place,(dtx(lu>gu?lu:gu)||'').replace(/ \d+:\d+$/,'')].filter(Boolean).join(' · '))}</small></span><span class="pill ${x.k}">${esc(x.t)}</span></button>${on?`<div class="lAct">${r.l?`<button class="btn" data-lt="${esc(r.l.id)}">Kopie</button>`:''}${r.g&&r.l&&gu>lu?`<button class="btn pri" data-go="${esc(r.g.path)}">Načíst novější</button>`:''}<button class="btn del" data-jd="${esc(r.key)}">${jbDel===r.key?'Opravdu smazat?':'Smazat'}</button></div>`:''}</div>`}).join('')).join('');
+ if(!rows.length)h+=`<div class="empty" style="margin:10px 4px">${all.length?'Nic neodpovídá hledání.':esc(libErr||(libList===null?'Načítám knihovnu…':'Knihovna je zatím prázdná.'))}</div>`;
+ const ck=(all.find(isCur)||{}).key||'',top=$('lList').scrollTop;$('lList').innerHTML=h;$('lList').scrollTop=top;if(ck!==lCur&&tab!=='lib2'){lCur=ck;const on=$('lList').querySelector('.lOn');if(on&&on.offsetParent)$('lList').scrollTop+=on.getBoundingClientRect().top-$('lList').getBoundingClientRect().top-44}
+ $('lSync').innerHTML=inClaude?'<i class="ok"></i><span>Uloženo u tvého účtu Claude</span>':gh.tok?`<i class="${gh.err?'bad':'ok'}"></i><span>${gh.busy?'Synchronizuji…':gh.err?'Sdílení: chyba spojení':'Sdíleno mezi zařízeními'}</span>`:'<i></i><span>Jen v tomto zařízení. <b style="color:var(--acc)">Zapnout sdílení</b></span>'}catch(e){}}
+const shortN=n=>{const m=String(n||'').trim().split(/[\s–—]/)[0]||'–';return m.length>6?m.slice(0,6):m};
+let opening=false;
+// před otevřením jiného rozvaděče uloží ten aktuální
+async function leaveCur(){const isNew=!st.libId&&!st.ghPath;if(LIB&&st.items.length&&(dirty||(isNew&&st.name!=='RE1 – byt 3+kk'))){if(!await libSave(!st.libId,true))return false}
+ if(gh.tok&&gh.auto&&gh.sig!==null&&(st.ghPath||st.libId)&&!gh.conflict&&ghSig()!==gh.sig){toast('Ukládám na GitHub…');const w=async()=>{for(let i=0;i<80&&(gh.busy||gh.list===null);i++)await new Promise(r=>setTimeout(r,100))};await w();await ghPush(false);await w()}return true}
+async function openRow(key){const r0=libRows().find(x=>x.key===key);if(!r0)return;if(isCur(r0)){showCab();return}if(opening)return;opening=true;
+ try{if(!await leaveCur())return;const r=libRows().find(x=>x.key===key)||r0;clearTimeout(autoT);if(tab==='lib2'){tab='lib';renderTabs()}
+  if(r.l&&(!r.g||String(r.l.updated||'')>=String(r.g.updated||''))){libOpen(r.l.id,false);gh.conflict=null;gh.sig=ghSig()}else ghOpen(r.g.path)}finally{opening=false}}
+function showCab(){if(tab==='lib2'){tab='lib';renderAll();renderCab()}}
+$('lJob').onchange=e=>{lJob=e.target.value;renderLibs()};$('lQ').oninput=e=>{lQ=e.target.value;renderLibs()};
+$('lNew').onclick=()=>openNew();
+$('lPdf').onclick=()=>{const job=lJob?lJob.slice(1):String(st.job||'');if(jobGroups().some(x=>x[0]===job))exportJob(job);else toast('Vyber nahoře zakázku')};
+$('lList').addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closest('[data-row]'))return openRow(b.dataset.row);if(t.closest('[data-cur]'))return showCab();
+ if(b=t.closest('[data-jd]'))return rowDel(b.dataset.jd);if(b=t.closest('[data-lt]')){if(await leaveCur()){if(tab==='lib2'){tab='proj';renderTabs()}libOpen(b.dataset.lt,true)}return}
+ if(b=t.closest('[data-go]'))return ghOpen(b.dataset.go);if(b=t.closest('[data-lg]')){if(String(st.job||'')!==b.dataset.lg&&!await leaveCur())return;return newInJob(b.dataset.lg)}if(b=t.closest('[data-a]'))act(b.dataset.a)});
+function shRender(){$('shBody').innerHTML=`${gh.tok?`<p class="muted">Propojeno s <code>${esc(gh.repo)}</code>. Token je uložený jen v tomto zařízení. Rozvaděče se ukládají i tam.</p><label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px"><input type="checkbox" id="ghAuto" ${gh.auto?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none"> Automaticky ukládat na GitHub chvíli po poslední změně</label><div class="row"><button class="btn del" data-a="ghTokDel">Odebrat token</button></div>`:`<p class="muted">Na iPadu, telefonu i počítači uvidíš stejné rozvaděče. Data se ukládají do tvého <b>soukromého</b> GitHub repozitáře. Na každém zařízení zadej stejný repozitář a token (Contents: Read and write).</p><label for="ghRepo">Repozitář pro data</label><input id="ghRepo" autocapitalize="off" value="${esc(gh.repo)}"><label for="ghTok">GitHub token</label><input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row"><button class="btn pri" data-a="ghTokSave">Zapnout sdílení</button></div><p class="muted" id="ghSt" role="status"></p>`}`+`<div class="row"><button class="btn" data-x>Zavřít</button></div>`}
+$('lSync').onclick=()=>{if(inClaude)return;shRender();$('shDlg').hidden=false};
+$('shDlg').addEventListener('click',e=>{if(e.target.id==='shDlg'||e.target.closest('[data-x]')){$('shDlg').hidden=true;return}const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+$('shDlg').addEventListener('change',e=>{if(e.target.id==='ghAuto'){gh.auto=e.target.checked;try{localStorage.setItem('rozvadec-gh-auto',gh.auto?'1':'0')}catch(x){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shDlg').hidden){e.stopPropagation();$('shDlg').hidden=true}},true);
 function renderAll(){try{saveBtn()}catch(e){}renderCab();renderHint();renderTabs();renderPane()}
 
 /* ---------- checks ---------- */
@@ -630,7 +712,7 @@ $('newDlg').addEventListener('click',async e=>{if(e.target.id==='newDlg')return 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('newDlg').hidden){e.stopPropagation();closeNew()}},true);
 function toggleWire(){wireMode=!wireMode;pend=null;placeK=null;sel=null;if(wireMode)tab='wires';renderAll()}
 $('hint').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderTabs();renderPane();if(tab==='lib2'&&gh.list===null&&!gh.busy)ghLoad()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const was=tab;tab=b.dataset.tab;renderTabs();renderPane();if(was==='lib2'||was==='proj')renderCab();if(tab==='lib2'&&gh.list===null&&!gh.busy)ghLoad()}});
 pane.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-k]')){const k=b.dataset.k;placeK=placeK===k?null:k;wireMode=false;pend=null;sel=null;renderAll();if(placeK&&innerWidth<=860)window.scrollTo({top:0,behavior:'smooth'});return}
  if(b=t.closest('[data-col]')){curCol=b.dataset.col;savePref();renderPane();renderHint();return}
@@ -690,18 +772,18 @@ const LKEY='rozvadec-knihovna-v1';
 function localLib(){const rd=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}},wr=o=>localStorage.setItem(LKEY,JSON.stringify(o));let cb=null;
  const emit=()=>{if(cb){const o=rd();cb({metadata:{fromCache:false},docs:Object.keys(o).map(id=>({id,data:()=>o[id]}))})}};
  return{doc:id=>({set:async v=>{const o=rd();o[id]=v;wr(o);emit()},delete:async()=>{const o=rd();delete o[id];wr(o);emit()}}),onSnapshot:f=>{cb=f;setTimeout(emit,0);return()=>{cb=null}}}}
-(async()=>{try{const C=window.claude;if(!C||typeof C.use!=='function'){LIB=localLib();libLocal=true;LIB.onSnapshot(sn=>{libList=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.json==='string').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));if(tab==='lib2')renderPane()});return}
- const db=await C.use('db'),u=await C.use('user');if(!db||!u){libErr='Knihovna není dostupná – přihlas se do claude.ai.';if(tab==='lib2')renderPane();return}
- const uid=await u.id();if(!uid){libErr='Knihovna není dostupná – přihlas se do claude.ai.';if(tab==='lib2')renderPane();return}
- LIB=db.collection('data/users/'+uid);if(tab==='lib2')renderPane();
- const tm=setTimeout(()=>{if(libList===null){libErr='Knihovnu se zatím nepodařilo načíst.';if(tab==='lib2')renderPane()}},10000);
- LIB.onSnapshot(sn=>{if(!sn.metadata.fromCache)clearTimeout(tm);libErr='';libList=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.json==='string').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));if(tab==='lib2'&&!(document.activeElement&&document.activeElement.id==='libName'))renderPane()},
-  e=>{clearTimeout(tm);libErr='Knihovna není dostupná ('+(e&&e.code||'chyba')+').';if(tab==='lib2')renderPane()})}catch(e){libErr='Knihovna není dostupná.';if(tab==='lib2')renderPane()}})();
-async function libSave(asNew,quiet){if(!LIB||libBusy)return false;const el=document.getElementById('libName'),name=((el&&el.value)||st.libName||[st.name,st.job].filter(Boolean).join(' – ')||'Rozvaděč').trim().slice(0,120);
+(async()=>{try{const C=window.claude;if(!C||typeof C.use!=='function'){LIB=localLib();libLocal=true;LIB.onSnapshot(sn=>{libList=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.json==='string').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));renderLibs()});return}
+ const db=await C.use('db'),u=await C.use('user');if(!db||!u){libErr='Knihovna není dostupná – přihlas se do claude.ai.';renderLibs();return}
+ const uid=await u.id();if(!uid){libErr='Knihovna není dostupná – přihlas se do claude.ai.';renderLibs();return}
+ LIB=db.collection('data/users/'+uid);renderLibs();
+ const tm=setTimeout(()=>{if(libList===null){libErr='Knihovnu se zatím nepodařilo načíst.';renderLibs()}},10000);
+ LIB.onSnapshot(sn=>{if(!sn.metadata.fromCache)clearTimeout(tm);libErr='';libList=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.json==='string').sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));renderLibs()},
+  e=>{clearTimeout(tm);libErr='Knihovna není dostupná ('+(e&&e.code||'chyba')+').';renderLibs()})}catch(e){libErr='Knihovna není dostupná.';renderLibs()}})();
+async function libSave(asNew,quiet){if(!LIB||libBusy)return false;const name=([st.name,st.job].filter(Boolean).join(' – ')||'Rozvaděč').trim().slice(0,120);
  const id=(!asNew&&st.libId)||('rz'+Date.now().toString(36));libBusy=true;libSilent=true;st.libId=id;st.libName=name;
  try{st.updated=new Date().toISOString();save();await LIB.doc(id).set({name,place:String(st.place||''),job:String(st.job||''),updated:st.updated,json:JSON.stringify(st)});dirty=false;if(!quiet)toast('Uloženo do knihovny: '+name);if(gh.tok&&!quiet)ghPush(false);return true}
  catch(e){toast(e&&e.code==='quota_exceeded'?'Knihovna je plná – smaž staré rozvaděče':e&&e.code==='invalid_argument'?'Rozvaděč je na knihovnu moc velký':'Uložení do knihovny se nepodařilo')}
- finally{libBusy=false;libSilent=false;saveBtn();const ae=document.activeElement;if(tab==='lib2'&&!(ae&&ae.matches&&ae.matches('input,select,textarea')))renderPane()}return false}
+ finally{libBusy=false;libSilent=false;saveBtn();renderLibs()}return false}
 function saveBtn(){const b=document.getElementById('bSave');if(!b)return;const ok=!dirty&&!!st.libId;b.textContent=ok?'Uloženo ✓':'Uložit';b.classList.toggle('pri',!ok);b.title=st.libId?'Uloženo v knihovně jako „'+(st.libName||'')+'“ – změny se ukládají samy':'Uložit do knihovny'}
 function libOpen(id,asTpl){const r=(libList||[]).find(x=>x.id===id);if(!r)return;let d;try{d=JSON.parse(r.json);if(!Array.isArray(d.items)||!Array.isArray(d.wires))throw 0}catch(e){toast('Záznam v knihovně je poškozený');return}
  d.items=d.items.filter(i=>TYPES[i.k]);pushH();st=Object.assign(blankSt(),d);if(asTpl){delete st.libId;delete st.libName;st.name=st.name+' (kopie)'}else{st.libId=r.id;st.libName=r.name}
@@ -722,30 +804,30 @@ async function ghConnect(){const repo=((document.getElementById('ghRepo')||{}).v
  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok){say('Vyplň repozitář (jméno/repozitář) i token.');return}say('Ověřuji přístup…');
  try{const r=await fetch('https://api.github.com/repos/'+repo,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok){const e=new Error();e.status=r.status;throw e}const j=await r.json();
   if(!j.private){say('Repozitář je veřejný – data zákazníků by viděl kdokoli. Nastav ho jako Private.');return}if(!j.permissions||!j.permissions.push){say('Token nemá právo zápisu (Contents: Read and write).');return}
-  gh.repo=repo;gh.tok=tok;gh.list=null;gh.conflict=null;localStorage.setItem('rozvadec-gh',JSON.stringify({repo,token:tok}));toast('Sdílení zapnuto');renderPane();ghLoad()}
+  gh.repo=repo;gh.tok=tok;gh.list=null;gh.conflict=null;localStorage.setItem('rozvadec-gh',JSON.stringify({repo,token:tok}));toast('Sdílení zapnuto');$('shDlg').hidden=true;gh.sig='';renderPane();ghLoad()}
  catch(e){say({401:'Token není platný.',403:'Token nemá právo k tomuto repozitáři.',404:'Repozitář nenalezen – zkontroluj název, nebo k němu token nemá přístup.'}[e&&e.status]||'Nepodařilo se spojit s GitHubem – zkontroluj internet.')}}
-function ghOff(){gh.tok='';gh.list=null;gh.conflict=null;gh.err='';try{localStorage.removeItem('rozvadec-gh')}catch(e){}toast('Sdílení vypnuto – token odebrán');renderPane()}
+function ghOff(){gh.tok='';gh.list=null;gh.conflict=null;gh.err='';try{localStorage.removeItem('rozvadec-gh')}catch(e){}toast('Sdílení vypnuto – token odebrán');renderPane();shRender()}
 const ghSig=()=>{const o=ghClean();delete o.updated;delete o.ghPath;return JSON.stringify(o)};
 async function ghFetch(path,opt={}){const r=await fetch(GH.api+path+(opt.method?'':(path.includes('?')?'&':'?')+'ref='+GH.branch+'&t='+Date.now()),Object.assign({headers:ghHdr(),cache:'no-store'},opt));
  if(r.status===404&&!opt.method)return null;if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.json()}
-async function ghLoad(){if(gh.busy||!gh.tok)return;gh.busy=true;gh.err='';if(tab==='lib2')renderPane();
+async function ghLoad(){if(gh.busy||!gh.tok)return;gh.busy=true;gh.err='';renderLibs();
  try{const ls=await ghFetch(GH.dir);const files=(ls||[]).filter(f=>f.type==='file'&&/\.json$/i.test(f.name));
   const out=await Promise.all(files.map(async f=>{try{const c=await ghFetch(f.path);const d=JSON.parse(unb64(c.content));if(!Array.isArray(d.items)||!Array.isArray(d.wires))return null;return{path:f.path,file:f.name,sha:c.sha,d,name:[d.name,d.job].filter(Boolean).join(' – ')||f.name,place:d.place||'',updated:d.updated||''}}catch(e){return null}}));
   gh.list=out.filter(Boolean);const c=st.ghPath&&gh.list.find(x=>x.path===st.ghPath);
-  if(c&&st.ghSha&&c.sha!==st.ghSha){if(!gh.conflict)toast('Na GitHubu je jiná verze tohoto rozvaděče – rozhodni v Knihovně');gh.conflict={path:c.path,remote:c.updated,local:st.updated||''}}else if(c)gh.conflict=null}
+  if(c&&st.ghSha&&c.sha!==st.ghSha){if(!gh.conflict)toast('Na GitHubu je jiná verze tohoto rozvaděče – rozhodni v knihovně vlevo');gh.conflict={path:c.path,remote:c.updated,local:st.updated||''}}else if(c)gh.conflict=null}
  catch(e){gh.list=gh.list||[];gh.err=e&&e.status===403?'GitHub odmítl přístup – zkontroluj práva tokenu nebo to zkus za chvíli.':e&&e.status===401?'Token pro GitHub je neplatný.':'GitHub teď není dostupný – zkontroluj internet. Lokální knihovna funguje dál.'}
- finally{gh.busy=false;if(tab==='lib2')renderPane()}}
+ finally{gh.busy=false;renderLibs()}}
 function ghClean(){const o=JSON.parse(JSON.stringify(st));['libId','libName','ghSha'].forEach(k=>delete o[k]);return o}
-async function ghPush(force){if(!gh.tok||gh.busy)return;if(gh.list===null&&!st.ghPath)await ghLoad();const path=ghPathOf(st),S=st,same=()=>st===S||(!!S.libId&&st.libId===S.libId)||(!!S.ghPath&&st.ghPath===S.ghPath);if(!st.updated)st.updated=new Date().toISOString();const sig=ghSig(),sha0=st.ghSha,snap=Object.assign(ghClean(),{ghPath:path});gh.busy=true;gh.conflict=null;if(tab==='lib2')renderPane();
+async function ghPush(force){if(!gh.tok||gh.busy)return;if(gh.list===null&&!st.ghPath)await ghLoad();const path=ghPathOf(st),S=st,same=()=>st===S||(!!S.libId&&st.libId===S.libId)||(!!S.ghPath&&st.ghPath===S.ghPath);if(!st.updated)st.updated=new Date().toISOString();const sig=ghSig(),sha0=st.ghSha,snap=Object.assign(ghClean(),{ghPath:path});gh.busy=true;gh.conflict=null;renderLibs();
  try{const cur=await ghFetch(path);
-  if(cur&&!force&&cur.sha!==sha0){let rd={};try{rd=JSON.parse(unb64(cur.content))}catch(e){}gh.conflict={path,remote:rd.updated||'',local:st.updated||''};toast('Na GitHubu je jiná verze – rozhodni v Knihovně');return}
+  if(cur&&!force&&cur.sha!==sha0){let rd={};try{rd=JSON.parse(unb64(cur.content))}catch(e){}gh.conflict={path,remote:rd.updated||'',local:st.updated||''};toast('Na GitHubu je jiná verze – rozhodni v knihovně vlevo');return}
   const body={message:'Knihovna: '+(snap.name||path)+(snap.job?' – '+snap.job:''),content:b64(JSON.stringify(snap,null,1)+'\n'),branch:GH.branch};if(cur)body.sha=cur.sha;
   const res=await fetch(GH.api+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHdr()),body:JSON.stringify(body)});
   if(!res.ok){const e=new Error('http '+res.status);e.status=res.status;throw e}const j=await res.json();gh.list=null;if(!same()){toast('Uloženo na GitHub: '+path);return}st.ghPath=path;st.ghSha=j.content&&j.content.sha;gh.sig=sig;const ls=libSilent;libSilent=true;save();libSilent=ls;
   if(st.libId&&LIB){try{await LIB.doc(st.libId).set({name:st.libName||st.name,place:String(st.place||''),job:String(st.job||''),updated:st.updated,json:JSON.stringify(st)})}catch(e){}}
   toast('Uloženo na GitHub: '+path);gh.list=null}
  catch(e){toast(e&&e.status===401?'Token pro GitHub je neplatný':e&&(e.status===403||e.status===404)?'Token nemá právo zapisovat do repozitáře':e&&e.status===409?'Konflikt na GitHubu – obnov knihovnu':'Na GitHub se nepodařilo uložit')}
- finally{gh.busy=false;if(gh.list===null)ghLoad();else if(tab==='lib2')renderPane()}}
+ finally{gh.busy=false;if(gh.list===null)ghLoad();else renderLibs()}}
 function ghOpen(path){const r=(gh.list||[]).find(x=>x.path===path);if(!r)return;const d=JSON.parse(JSON.stringify(r.d));d.items=d.items.filter(i=>TYPES[i.k]);
  const loc=(libList||[]).find(x=>{try{return ghSame(JSON.parse(x.json),r)}catch(e){return false}});
  pushH();st=Object.assign(blankSt(),d,{ghPath:path,ghSha:r.sha});if(loc){st.libId=loc.id;st.libName=loc.name}else{delete st.libId;delete st.libName}
@@ -1041,7 +1123,7 @@ const undoBtn=()=>trash.length?`<button class="btn" data-a="rowUndo">↶ Vrátit
 async function ghDel(g){const r=await fetch(GH.api+g.path,{method:'DELETE',headers:Object.assign({'Content-Type':'application/json'},ghHdr()),body:JSON.stringify({message:'Smazáno: '+g.name,sha:g.sha,branch:GH.branch})});if(!r.ok)throw new Error('http '+r.status)}
 async function ghPut(path,d){const cur=await ghFetch(path);const body={message:'Obnoveno: '+(d.name||path),content:b64(JSON.stringify(d,null,1)+'\n'),branch:GH.branch};if(cur)body.sha=cur.sha;const r=await fetch(GH.api+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHdr()),body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status)}
 async function rowDel(key){const r=libRows().find(x=>x.key===key);if(!r)return;if(jbDel!==key){jbDel=key;renderPane();return}jbDel=null;const it={name:(rowData(r)||{}).name||r.name};
- try{if(r.g&&!gh.tok&&!r.l){toast('Rozvaděč je jen na GitHubu – smazat ho jde až s tokenem (Knihovna → Sdílení mezi zařízeními)');renderPane();return}
+ try{if(r.g&&!gh.tok&&!r.l){toast('Rozvaděč je jen na GitHubu – smazat ho jde až s tokenem (dole v knihovně zapni sdílení)');renderPane();return}
   if(r.l){await LIB.doc(r.l.id).delete();it.l=r.l;if(st.libId===r.l.id){delete st.libId;delete st.libName;save()}}
   if(r.g&&gh.tok){await ghDel(r.g);it.g={path:r.g.path,d:r.g.d};gh.list=(gh.list||[]).filter(x=>x.path!==r.g.path);if(st.ghPath===r.g.path){delete st.ghPath;delete st.ghSha;save()}}
   trash.push(it);toast('Smazáno: '+it.name+(r.g&&!gh.tok?' (na GitHubu zůstal)':''))}catch(e){toast('Smazání se nepodařilo')}renderPane()}
