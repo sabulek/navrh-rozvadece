@@ -23,18 +23,19 @@ Celý program je jeden soubor `index.html`. Nic se neinstaluje, stačí ho otev�
 - **Popisky přístrojů:** ve skutečné šířce modulu, s fází barevně odlišenou.
 - **Kompletní dokumentace:** jedno PDF obsahuje titulní list, prohlášení, schéma, pohled s rozpiskou, štítek a popisky.
 - **Knihovna rozvaděčů:** na claude.ai je uložená v cloudu pod účtem uživatele. Jinde se ukládá do `localStorage` prohlížeče.
-- **Synchronizace s GitHubem:** záložka Knihovna sama načítá všechny `.json` ze složky `rozvadece/` (veřejné čtení přes GitHub API, bez tokenu) a ukazuje je vedle lokálních s označením *GitHub* / *Lokální*. Po vložení Fine-grained tokenu (Contents: Read and write jen pro tento repozitář; uložen jen v `localStorage` prohlížeče) zapíše **Uložit do knihovny** soubor i na GitHub (`PUT` s aktuálním `sha`). Když se verze na GitHubu mezitím změnila, nic se nepřepíše – aplikace ukáže, která verze je novější, a nechá vybrat. Volitelně automatické ukládání minutu po poslední změně. Kde `api.github.com` není dostupné (artefakt na claude.ai), zobrazí se jen hláška a funguje lokální knihovna. Každý uložený soubor nese pole `updated` (ISO datum poslední úpravy) a `ghPath`.
+- **Sdílení mezi zařízeními:** rozvaděče se ukládají do **soukromého** repozitáře `sabulek/navrh-rozvadece-data` přes GitHub API. Na každém zařízení se v Knihovna → Sdílení mezi zařízeními zadá repozitář a Fine-grained token (Contents: Read and write jen pro tento repozitář; zůstává jen v `localStorage` zařízení). Veřejný repozitář aplikace odmítne. Seznam se obnovuje každou minutu, změny se ukládají asi 15 s po poslední úpravě. Když se verze na GitHubu mezitím změnila, nic se nepřepíše a aplikace nechá vybrat. Na claude.ai se používá knihovna pod účtem uživatele.
 
 ## Spuštění
 
 - **Lokálně:** otevři `index.html` v prohlížeči.
 - **GitHub Pages:** v repozitáři otevři Settings → Pages, jako zdroj zvol větev `main` a složku `/` (root).
-- **Aplikace na iPhonu / iPadu:** po zapnutí GitHub Pages otevři `https://sabulek.github.io/navrh-rozvadece/` v Safari a dej **Sdílet → Přidat na plochu**. Program pak běží přes celou obrazovku s vlastní ikonou, funguje i bez signálu (`sw.js`) a PDF či JSON se ukládají přes systémové sdílení (Soubory, WhatsApp, e-mail). Knihovna rozvaděčů je v tomto režimu uložená v zařízení, přenáší se přes Uložit/Otevřít .json.
+- **Aplikace na iPhonu / iPadu:** po zapnutí GitHub Pages otevři `https://sabulek.github.io/navrh-rozvadece/` v Safari a dej **Sdílet → Přidat na plochu**. Program pak běží přes celou obrazovku s vlastní ikonou, funguje i bez signálu (`sw.js`) a PDF či JSON se ukládají přes systémové sdílení (Soubory, WhatsApp, e-mail). Knihovna rozvaděčů je uložená v zařízení a po zapnutí sdílení i v soukromém repozitáři.
 - **claude.ai:** program běží i jako artefakt, kde má knihovnu v cloudu a ukládání souborů přes claude.ai.
 
-## Uložené rozvaděče (`rozvadece/`)
+## Uložené rozvaděče (soukromý repozitář `sabulek/navrh-rozvadece-data`)
 
-- Všechny rozvaděče se ukládají jako `.json` do složky `rozvadece/`, žádná jiná složka se nepoužívá.
+- **Do tohoto veřejného repozitáře rozvaděče neukládej** – obsahují údaje zákazníků.
+- Všechny rozvaděče se ukládají jako `.json` do složky `rozvadece/` v `sabulek/navrh-rozvadece-data`, žádná jiná složka se nepoužívá.
 - Název souboru: `<označení>-<objekt nebo zákazník>.json` bez diakritiky a mezer, např. `RB1-Novak-Pardubice.json`.
 - Jeden rozvaděč = jeden soubor. Při úpravě přepiš existující soubor, nevytvářej kopii ani nový PR pro stejný rozvaděč.
 - Soubor musí jít otevřít tlačítkem **Otevřít .json** (formát níže).
