@@ -799,7 +799,7 @@ async function libRemove(id){if(libDel!==id){libDel=id;renderPane();return}libDe
 const GH={repo0:'sabulek/navrh-rozvadece-data',get api(){return `https://api.github.com/repos/${gh.repo}/contents/`},dir:'rozvadece',branch:'main'};
 const ghCfg=(()=>{try{localStorage.removeItem('rozvadec-gh-token');return JSON.parse(localStorage.getItem('rozvadec-gh'))||{}}catch(e){return{}}})();
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
-const gh={list:null,err:'',busy:false,conflict:null,sig:null,msg:'',repo:ghCfg.repo||GH.repo0,tok:inClaude?'':ghCfg.token||'',auto:(()=>{try{return localStorage.getItem('rozvadec-gh-auto')!=='0'}catch(e){return true}})(),timer:null};
+const gh={list:null,err:'',busy:false,conflict:null,sig:null,clean:null,msg:'',repo:ghCfg.repo||GH.repo0,tok:inClaude?'':ghCfg.token||'',auto:(()=>{try{return localStorage.getItem('rozvadec-gh-auto')!=='0'}catch(e){return true}})(),timer:null};
 const ghHdr=()=>Object.assign({Accept:'application/vnd.github+json'},gh.tok?{Authorization:'Bearer '+gh.tok}:{});
 const ghFile=o=>slug([o.name,o.job].filter(Boolean).join(' '))+'.json';
 const ghSame=(j,g)=>!!j&&(j.ghPath===g.path||(!!j.name&&j.name===g.d.name&&String(j.job||'')===String(g.d.job||'')));
@@ -820,7 +820,8 @@ async function ghLoad(){if(gh.busy||!gh.tok)return;gh.busy=true;gh.err='';render
  try{const ls=await ghFetch(GH.dir);const files=(ls||[]).filter(f=>f.type==='file'&&/\.json$/i.test(f.name));
   const out=await Promise.all(files.map(async f=>{try{const c=await ghFetch(f.path);const d=JSON.parse(unb64(c.content));if(!Array.isArray(d.items)||!Array.isArray(d.wires))return null;return{path:f.path,file:f.name,sha:c.sha,d,name:[d.name,d.job].filter(Boolean).join(' – ')||f.name,place:d.place||'',updated:d.updated||''}}catch(e){return null}}));
   gh.list=out.filter(Boolean);const c=st.ghPath&&gh.list.find(x=>x.path===st.ghPath);
-  if(c&&st.ghSha&&c.sha!==st.ghSha){if(!gh.conflict)toast('Na GitHubu je jiná verze tohoto rozvaděče – rozhodni v knihovně vlevo');gh.conflict={path:c.path,remote:c.updated,local:st.updated||''}}else if(c)gh.conflict=null}
+  if(c&&st.ghSha&&c.sha!==st.ghSha&&gh.clean!==null&&gh.clean===ghSig()&&!drag&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))ghOpen(c.path);
+  else if(c&&st.ghSha&&c.sha!==st.ghSha){if(!gh.conflict)toast('Na GitHubu je jiná verze tohoto rozvaděče – rozhodni v knihovně vlevo');gh.conflict={path:c.path,remote:c.updated,local:st.updated||''}}else if(c)gh.conflict=null}
  catch(e){gh.list=gh.list||[];gh.err=e&&e.status===403?'GitHub odmítl přístup – zkontroluj práva tokenu nebo to zkus za chvíli.':e&&e.status===401?'Token pro GitHub je neplatný.':'GitHub teď není dostupný – zkontroluj internet. Lokální knihovna funguje dál.'}
  finally{gh.busy=false;renderLibs()}}
 function ghClean(){const o=JSON.parse(JSON.stringify(st));['libId','libName','ghSha'].forEach(k=>delete o[k]);return o}
@@ -829,7 +830,7 @@ async function ghPush(force){if(!gh.tok||gh.busy)return;if(gh.list===null&&!st.g
   if(cur&&!force&&cur.sha!==sha0){let rd={};try{rd=JSON.parse(unb64(cur.content))}catch(e){}gh.conflict={path,remote:rd.updated||'',local:st.updated||''};toast('Na GitHubu je jiná verze – rozhodni v knihovně vlevo');return}
   const body={message:'Knihovna: '+(snap.name||path)+(snap.job?' – '+snap.job:''),content:b64(JSON.stringify(snap,null,1)+'\n'),branch:GH.branch};if(cur)body.sha=cur.sha;
   const res=await fetch(GH.api+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHdr()),body:JSON.stringify(body)});
-  if(!res.ok){const e=new Error('http '+res.status);e.status=res.status;throw e}const j=await res.json();gh.wErr=false;gh.list=null;if(!same()){toast('Uloženo na GitHub: '+path);return}st.ghPath=path;st.ghSha=j.content&&j.content.sha;gh.sig=sig;const ls=libSilent;libSilent=true;save();libSilent=ls;
+  if(!res.ok){const e=new Error('http '+res.status);e.status=res.status;throw e}const j=await res.json();gh.wErr=false;gh.list=null;if(!same()){toast('Uloženo na GitHub: '+path);return}st.ghPath=path;st.ghSha=j.content&&j.content.sha;gh.sig=gh.clean=sig;const ls=libSilent;libSilent=true;save();libSilent=ls;
   if(st.libId&&LIB){try{await LIB.doc(st.libId).set({name:st.libName||st.name,place:String(st.place||''),job:String(st.job||''),updated:st.updated,json:JSON.stringify(st)})}catch(e){}}
   toast('Uloženo na GitHub: '+path);gh.list=null}
  catch(e){gh.wErr=!!e&&[401,403,404].includes(e.status);toast(e&&e.status===401?'Token pro GitHub je neplatný':e&&(e.status===403||e.status===404)?'Token nemá právo zapisovat do repozitáře':e&&e.status===409?'Konflikt na GitHubu – obnov knihovnu':'Na GitHub se nepodařilo uložit')}
@@ -837,7 +838,7 @@ async function ghPush(force){if(!gh.tok||gh.busy)return;if(gh.list===null&&!st.g
 function ghOpen(path){const r=(gh.list||[]).find(x=>x.path===path);if(!r)return;const d=JSON.parse(JSON.stringify(r.d));d.items=d.items.filter(i=>TYPES[i.k]);
  const loc=(libList||[]).find(x=>{try{return ghSame(JSON.parse(x.json),r)}catch(e){return false}});
  pushH();st=Object.assign(blankSt(),d,{ghPath:path,ghSha:r.sha});if(loc){st.libId=loc.id;st.libName=loc.name}else{delete st.libId;delete st.libName}
- gh.conflict=null;sel=selW=null;zoom=0;gh.sig=ghSig();libSilent=true;save();libSilent=false;dirty=false;renderAll();toast('Otevřeno z GitHubu: '+r.name)}
+ gh.conflict=null;sel=selW=null;zoom=0;gh.sig=gh.clean=ghSig();libSilent=true;save();libSilent=false;dirty=false;renderAll();toast('Otevřeno z GitHubu: '+r.name)}
 function ghAutoKick(){if(!gh.auto||!gh.tok||!(st.ghPath||st.libId))return;clearTimeout(gh.timer);gh.timer=setTimeout(()=>{if(gh.busy){ghAutoKick();return}if(gh.conflict&&gh.conflict.path===st.ghPath||ghSig()===gh.sig)return;st.updated=new Date().toISOString();ghPush(false)},15000)}
 const ghTick=()=>{const a=document.activeElement;if(gh.tok&&document.visibilityState==='visible'&&!(a&&a.matches&&a.matches('input,textarea,select')))ghLoad()};
 if(gh.tok){gh.sig=ghSig();setTimeout(ghTick,500)}setInterval(ghTick,60000);document.addEventListener('visibilitychange',ghTick);addEventListener('online',()=>{ghTick();ghAutoKick()});
