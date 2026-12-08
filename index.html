@@ -610,7 +610,7 @@ function check(){const out=[],seen=new Set(),add=(w,m)=>{if(!seen.has(m)){seen.a
   const ct=cnt('t',T.t),cb=cnt('b',T.b);if(!ct&&!cb){if(T.t)add(0,`${lab(it)}: přístroj není připojený`);continue}
   const n=ct?T.t:T.b,c=ct||cb;if(c<n&&(['rcd','meter'].includes(T.d)||(T.d==='mcb'&&n>1)))add(0,`${lab(it)}: připojeno jen ${c} z ${n} pólů`)}
  (st.xrows||[]).forEach(r=>st.items.filter(i=>i.r===r&&!['bar','blank'].includes(TYPES[i.k].d)).forEach(it=>add(1,`${lab(it)}: řada ${r+1} je označená jako svorkovnice mimo DIN – přístroj patří na DIN lištu`)));
- normCheck(add);const hh=heat();if(hh)hh.over.forEach(o=>add(1,`${lab(o.it)} ${o.it.par}: ve výpočtu oteplení zatížen ${o.I.toFixed(1)} A = ${Math.round(o.pct)} % In > 80 % – ověření oteplení výpočtem (ČSN EN IEC 61439-1 čl. 10.10.4.2.1) nelze použít`));if(hh&&hh.okP===false)add(1,`Oteplení: Ptot ${hh.ptot.toFixed(1)} W překračuje Pe skříně ${hh.pe} W (ČSN EN 61439-1 čl. 10.10)`);
+ st.wires.forEach(w=>{const c=effCol(w);if(c!==w.col)add(1,`Vodič ${wdesc(w)} má barvu ${w.col}, ale je připojený na fázi ${c} – oprav barvu nebo svorku`)});normCheck(add);const hh=heat();if(hh)hh.over.forEach(o=>add(1,`${lab(o.it)} ${o.it.par}: ve výpočtu oteplení zatížen ${o.I.toFixed(1)} A = ${Math.round(o.pct)} % In > 80 % – ověření oteplení výpočtem (ČSN EN IEC 61439-1 čl. 10.10.4.2.1) nelze použít`));if(hh&&hh.okP===false)add(1,`Oteplení: Ptot ${hh.ptot.toFixed(1)} W překračuje Pe skříně ${hh.pe} W (ČSN EN 61439-1 čl. 10.10)`);
  return out.sort((a,b)=>b.w-a.w)}
 
 /* ---------- interactions ---------- */
@@ -644,7 +644,7 @@ cab.addEventListener('pointerup',e=>{if(!wdrag)return;const d=wdrag;wdrag=null;j
  if(!t){toast('Pusť konec vodiče na svorku');renderCab();return}
  const cur=d.end==='a'?w.a:w.b;if(t.id===cur.id&&t.t===cur.t){renderCab();return}
  if(st.wires.some(x=>x!==w&&((x.a.id===fix.id&&x.a.t===fix.t&&x.b.id===t.id&&x.b.t===t.t)||(x.b.id===fix.id&&x.b.t===fix.t&&x.a.id===t.id&&x.a.t===t.t)))){toast('Tento vodič už existuje');renderCab();return}
- mut(()=>{const nw=st.wires[d.i];nw[d.end]={id:t.id,t:t.t};delete nw.o});toast('Vodič přepojen')},true);
+ let rc='';mut(()=>{const nw=st.wires[d.i];nw[d.end]={id:t.id,t:t.t};delete nw.o;const c=effCol(nw);rc=c!==nw.col?c:'';nw.col=c});toast('Vodič přepojen'+(rc?' – barva změněna na '+rc:''))},true);
 cab.addEventListener('pointerdown',e=>{if(view==='sch'||wireMode||placeK)return;const el=e.target.closest('[data-item]');if(!el||el.dataset.item!==sel)return;drag={it:byId(sel),el,p0:toSvg(e),moved:false,pid:e.pointerId}});
 cab.addEventListener('pointermove',e=>{if(view==='sch')return;const pt=toSvg(e);
  if(placeK&&e.pointerType==='mouse'){const p=posAt(pt,TYPES[placeK].w);ghost(placeK,p,free(p.r,p.c,TYPES[placeK].w));return}
@@ -881,6 +881,10 @@ function sheetSVG(){const w=W(),h=H(),cut=(t,n)=>{t=String(t||'');return t.lengt
  s+=cell(6,177,150,13.5,'Zakázka / objekt',st.job)+cell(156,177,135,13.5,'Zhotovitel',st.firm);
  s+=cell(6,190.5,150,13.5,'Místo',st.place)+cell(156,190.5,75,13.5,'Vypracoval',st.author)+cell(231,190.5,60,13.5,'Podpis','');
  return s+'</svg>'}
+// skutečná fáze vodiče: rozhoduje pól třífázového přístroje, na který je připojený, ne jen barva
+const is3=id=>{const i=byId(id);return !!i&&nPh(i.k)===3&&TYPES[i.k].d!=='bar'};
+function effCol(w){const LL=['L1','L2','L3'];if(!LL.includes(w.col))return w.col;for(const [e,o] of [[w.a,w.b],[w.b,w.a]]){const n=+e.t.slice(1);if(!is3(e.id)||is3(o.id)||n>2)continue;
+ const f=st.wires.find(x=>x!==w&&LL.includes(x.col)&&is3(x.a.id)&&is3(x.b.id)&&[x.a,x.b].some(q=>q.id===e.id&&+q.t.slice(1)===n));if(f)return f.col}return w.col}
 function schemaTree(){
  // Elektrická síť po svorkách: každý přístroj má stranu nahoře (t) a dole (b); vodiče a hřebenové lišty spojují strany do uzlů.
  // Přístroj je „most“ mezi uzlem své horní a dolní strany. Strom se staví od přívodu přes uzly, takže nezáleží,
@@ -889,9 +893,9 @@ function schemaTree(){
  const ids=new Set(devs.map(i=>i.id)),ph=new Map(devs.map(i=>[i.id,new Set()])),P=new Map(),cn=new Set();
  const fnd=x=>{if(!P.has(x))P.set(x,x);while(P.get(x)!==x){P.set(x,P.get(P.get(x)));x=P.get(x)}return x},U=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)P.set(a,b)};
  devs.forEach(d=>{fnd(d.id+':t');fnd(d.id+':b')});
- for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(w.col)});
+ for(const w of st.wires){if(!['L1','L2','L3','DCP','DCM'].includes(w.col))continue;const ec=effCol(w);[w.a.id,w.b.id].forEach(id=>{if(ph.has(id))ph.get(id).add(ec)});
   if(!ids.has(w.a.id)||!ids.has(w.b.id)||w.a.id===w.b.id)continue;const x=w.a.id+':'+w.a.t[0],y=w.b.id+':'+w.b.t[0];cn.add(x);cn.add(y);U(x,y)}
- const wph=new Map();for(const w of st.wires)if(['L1','L2','L3'].includes(w.col))[w.a,w.b].forEach(e=>wph.set(e.id+':'+e.t,w.col));
+ const wph=new Map();for(const w of st.wires)if(['L1','L2','L3'].includes(w.col))[w.a,w.b].forEach(e=>wph.set(e.id+':'+e.t,effCol(w)));
  for(const cb of (st.combs||[])){const pins=combPins(cb).filter(p=>ids.has(p.it.id));let off=0;const f=pins.findIndex(p=>wph.has(p.it.id+':'+p.key));if(f>=0)off=['L1','L2','L3'].indexOf(wph.get(pins[f].it.id+':'+pins[f].key))-f;
   pins.forEach((p,k)=>{if(ph.has(p.it.id)&&!wph.has(p.it.id+':'+p.key))ph.get(p.it.id).add(['L1','L2','L3'][(((k+off)%3)+3)%3])});
   const ks=[...new Set(pins.map(p=>p.it.id+':'+(cb.b?'b':'t')))];if(ks.length>1)ks.forEach(k=>{cn.add(k);U(k,ks[0])})}
