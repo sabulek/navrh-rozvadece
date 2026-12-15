@@ -213,9 +213,9 @@
    "c": 18,
    "label": "17",
    "par": "B16",
-   "circ": "Napájení klimat. jednotky (vstup + šatna)",
+   "circ": "Daikin 2MXM50A – klimat. vstup + šatna",
    "cab": "CYKY 3×2,5",
-   "ib": "6"
+   "ib": "7"
   },
   {
    "id": "i20",
@@ -224,9 +224,9 @@
    "c": 19,
    "label": "16",
    "par": "B20",
-   "circ": "Napájení klimat. jednotky (zadní místnosti + přístavek) (LTE-20B-1)",
+   "circ": "Daikin 3MXM68A – klimat. zadní místnosti + přístavek",
    "cab": "CYKY 3×2,5",
-   "ib": "7"
+   "ib": "9,3"
   },
   {
    "id": "i21",
