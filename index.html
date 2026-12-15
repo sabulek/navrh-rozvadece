@@ -975,8 +975,8 @@ function schemaSheetSVG(full){
    {let lim=287;for(const o of nodes)if(o.id!==id&&o.x>x+.1&&o.y<y+10&&o.y+12>y){const oi=byId(o.id),[l,r]=ext(oi);lim=Math.min(lim,o.x-l*Math.min(1,(cw-.8)/(l+2.5),(cw-.8)/(r+3.1))-.6)}
     const room=lim-(x+3.6),n1=Math.min(20,Math.floor(room/1.5)),n2=Math.min(26,Math.floor(room/1.1));
     const t1=`${it.label} ${it.par}`;
-    if(t1.length<=n1){s+=T(x+3.6,y+5,t1,2.4,'font-weight="700" '+halo);if(n2>=6)s+=T(x+3.6,y+8.4,cut(it.circ||TYPES[it.k].n,n2),2,halo)}
-    else{// málo místa: označení a parametr pod sebou, menším písmem, bez názvu okruhu (ten je v tabulce)
+    if(t1.length<=n1){s+=T(x+3.6,y+6,t1,2.4,'font-weight="700" '+halo)}
+    else{// málo místa: označení a parametr pod sebou, menším písmem; název okruhu se nahoře nepíše (je v tabulce)
      const m=Math.max(3,Math.floor(room/1.05));s+=T(x+3.6,y+4.6,cut(it.label,m),2.2,'font-weight="700" '+halo)+(()=>{const pt=String(it.par||''),w0=pt.length*1.8*.56;return w0<=room?T(x+3.6,y+7.6,pt,1.8,halo):T(x+3.6,y+7.6,cut(pt,Math.max(3,Math.floor(room/(1.8*.56*.65)))),1.8,halo+` textLength="${Math.max(1,room).toFixed(2)}" lengthAdjust="spacingAndGlyphs"`)})()}}
    ch.forEach(c=>draw(c,by))};
   const rx=cx(span.get(tr.root)[0]);
