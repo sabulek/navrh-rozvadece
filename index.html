@@ -972,7 +972,8 @@ function schemaSheetSVG(full){
    s+=L(x,y+12,x,self?TT:by);
    const x1=Math.min(x,...xs),x2=Math.max(x,...xs);if(x2>x1)s+=L(x1,by,x2,by,.6);
    xs.forEach(xx=>{if(xx!==x||self)s+=`<circle cx="${xx}" cy="${by}" r=".55" fill="#111"/>`});
-   {let lim=287;for(const o of nodes)if(o.id!==id&&o.x>x+.1&&o.y<y+10&&o.y+12>y){const oi=byId(o.id),[l,r]=ext(oi);lim=Math.min(lim,o.x-l*Math.min(1,(cw-.8)/(l+2.5),(cw-.8)/(r+3.1))-.6)}
+   // přístroj s vlastním sloupcem v tabulce (6, 5 …) se nahoře nepopisuje – označení i hodnota jsou dole
+   if(!self){let lim=287;for(const o of nodes)if(o.id!==id&&o.x>x+.1&&o.y<y+10&&o.y+12>y){const oi=byId(o.id),[l,r]=ext(oi);lim=Math.min(lim,o.x-l*Math.min(1,(cw-.8)/(l+2.5),(cw-.8)/(r+3.1))-.6)}
     const room=lim-(x+3.6),n1=Math.min(20,Math.floor(room/1.5)),n2=Math.min(26,Math.floor(room/1.1));
     const t1=`${it.label} ${it.par}`;
     if(t1.length<=n1){s+=T(x+3.6,y+6,t1,2.4,'font-weight="700" '+halo)}
