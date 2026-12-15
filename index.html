@@ -494,6 +494,7 @@ function renderPane(){let s='';
    <div class="g2"><div><label for="f-label">Označení</label><input id="f-label" data-f="label" value="${esc(it.label)}"></div><div><label for="f-par">Parametry</label><input id="f-par" data-f="par" value="${esc(it.par)}"></div></div>
    <label for="f-circ">Okruh / popis</label><input id="f-circ" data-f="circ" value="${esc(it.circ)}" placeholder="např. Zásuvky kuchyň">
    <label for="f-cab">Kabel</label><input id="f-cab" data-f="cab" value="${esc(it.cab)}" placeholder="např. CYKY-J 3×2,5">
+   ${['km','relay'].includes(T.d)?(()=>{const cs=st.items.filter(o=>o.id!==it.id&&['timer','relay','km'].includes(TYPES[o.k].d));return `<label for="f-ctl">Cívku spíná</label><select id="f-ctl" data-f="ctl"><option value="">— ovládání zvenku / termostat / vypínač</option>${cs.map(o=>`<option value="${o.id}"${it.ctl===o.id?' selected':''}>${esc(o.label)} – ${esc(TYPES[o.k].n)}${o.par?' ('+esc(o.par)+')':''}</option>`).join('')}</select><p class="muted">Ve schématu se nakreslí čárkovaná řídicí vazba z vybraného přístroje (výstup 15–18) na cívku.</p>`})():''}
    ${BR.noark.s[T.d]?`<label for="f-br">Výrobce</label>${brSel(it.br||'','f-br',true)}`:''}
    <label for="f-pv">Ztrátový výkon při In [W]</label><input id="f-pv" data-f="pv" value="${esc(it.pv??'')}" placeholder="${catPn(it)?catPn(it).pn+' W ('+catPn(it).src+')':(PV[it.k]??'')+' W (výchozí)'}">${it.k in PCOIL?`<label for="f-pc">Ztráta cívky P<sub>cívka</sub> [W] – započte se i bez zátěže</label><input id="f-pc" data-f="pc" value="${esc(it.pc??'')}" placeholder="${PCOIL[it.k]} W (orientačně, uprav dle katalogu)">`:''}
    <div class="row"><button class="btn" data-a="mvL">◀ Posun</button><button class="btn" data-a="mvR">Posun ▶</button><button class="btn" data-a="dup">Duplikovat</button><button class="btn del" data-a="delsel">Smazat</button></div>`;
@@ -734,7 +735,7 @@ pane.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('[data-e
  if(b=t.closest('[data-lj]')){exportJob(b.dataset.lj);return}
  if(b=t.closest('[data-jd]')){rowDel(b.dataset.jd);return}
  if(b=t.closest('[data-a]'))act(b.dataset.a)});
-pane.addEventListener('focusin',e=>{if(e.target.matches('input[data-f],input[data-p]'))pushH()});
+pane.addEventListener('focusin',e=>{if(e.target.matches('input[data-f],select[data-f],input[data-p]'))pushH()});
 pane.addEventListener('input',e=>{const t=e.target;if(t.id==='libq'){libQ=t.value;renderPane();const q=$('libq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
  if(t.dataset.f){const it=byId(sel);if(it){it[t.dataset.f]=t.value;save();renderCab()}}
  else if(t.dataset.p){st[t.dataset.p]=t.value;save();renderHint()}
@@ -958,7 +959,8 @@ function schemaSheetSVG(full){
    return L(x,y,x,y+3)+`<rect x="${x-3}" y="${y+3}" width="6" height="6" fill="#fff" stroke="#111" stroke-width=".3"/>`+T(x,y+6.8,cut(TT2.pre||'',3),1.8,'text-anchor="middle"')+L(x,y+9,x,y+12)};
   // rozsah značky vlevo/vpravo od osy (mm) – v úzkých sloupcích se značka zmenší, aby nelezla do sousedního sloupce
   const ext=it=>{const d=TYPES[it.k].d;return d==='rcd'||d==='rcbo'?[5.3,2+(cw>=11?3.3:0)]:d==='km'||d==='relay'?[5.6,1]:d==='spd'||d==='dcspd'?[3.1,3.1]:d==='meter'?[4,4]:d==='bell'?[2.2,2.2]:d==='mcb'||d==='main'||d==='dcsw'||d==='fuse'?[3,1]:[3,3]};
-  const symF=(it,x,y)=>{const [l,r]=ext(it),f=Math.min(1,(cw-.8)/(l+2.5),(cw-.8)/(r+3.1));if(f>=.999)return sym(it,x,y);const c=y+6;
+  const fOf=it=>{const [l,r]=ext(it);return Math.min(1,(cw-.8)/(l+2.5),(cw-.8)/(r+3.1))};
+  const symF=(it,x,y)=>{const f=fOf(it);if(f>=.999)return sym(it,x,y);const c=y+6;
    return `<g transform="translate(${x} ${c}) scale(${f.toFixed(3)}) translate(${-x} ${-c})">${sym(it,x,y)}</g>`+L(x,y,x,c-6*f)+L(x,c+6*f,x,y+12)};
   // poloha všech značek – pro omezení délky popisků, aby se nepřekrývaly
   const nodes=[];{const pw=id=>{const ch=tr.kids.get(id)||[];if(id!=='__feed'){const a=span.get(id)[0];nodes.push({id,x:cx(a),y:ch.length?ny(depth.get(id)):LY})}ch.forEach(pw)};pw(tr.root)}
@@ -984,6 +986,12 @@ function schemaSheetSVG(full){
   s+=`<path d="M${rx-1} 21.5L${rx} 24L${rx+1} 21.5" fill="none" stroke="#111" stroke-width=".3"/>`;
   {const ri=byId(tr.root),fm=String(st.feed||'').match(/(\d\s*×\s*)?(CYKY|CYKFY|AYKY|CXKH|NYM|H07\w*)(-[JO])?\s*\d+\s*[×x]\s*\d+(,\d+)?/i),fc=(ri&&ri.cab)||(fm?fm[0]:'');if(fc)s+=T(rx+1.8,21,fc,2.2,'font-weight="700"')}
   draw(tr.root,17);
+  // řídicí vazba: výstup časového relé / relé (15–18) → cívka stykače, čárkovaně
+  {const at=new Map(nodes.map(n=>[n.id,n]));
+   for(const n of nodes){const it=byId(n.id);if(!it||!it.ctl||!['km','relay'].includes(TYPES[it.k].d))continue;const m=at.get(it.ctl);if(!m)continue;
+    const fc=fOf(it),c=n.y+6,kx=n.x-4.2*fc-1.4*fc,ky=c+2.3*fc,ci=byId(m.id),fk=fOf(ci),[,rk]=ext(ci),sx=m.x+(m.x<n.x?rk:-ext(ci)[0])*fk,sy=m.y+6;
+    const ex=m.x<n.x?kx:n.x-4.2*fc+1.4*fc;
+    s+=`<path d="M${sx.toFixed(2)} ${sy}H${((sx+ex)/2).toFixed(2)}V${ky.toFixed(2)}H${ex.toFixed(2)}" fill="none" stroke="#111" stroke-width=".25" stroke-dasharray=".8 .6"/>`}}
   const xe=X0s+cw*cols.length;
   s+=`<rect x="12" y="100" width="${xe-12}" height="61" fill="none" stroke="#111" stroke-width=".35"/>`;
   [[100,106,'Označení'],[106,112,'Přístroj'],[112,118,'Fáze'],[118,134,'Kabel'],[134,161,'Okruh']].forEach(([y1,y2,n],i)=>{if(i)s+=L(12,y1,xe,y1,.25);s+=T(13.2,(y1+y2)/2+.9,n,2.3,'font-weight="700"')});
